@@ -18,6 +18,18 @@ data class OutlierTopic(
     val allIqScore: Int = 0
 )
 
+data class TrendSignal(
+    val id: String,
+    val keyword: String,
+    val source: String,
+    val trafficLabel: String,
+    val suggestedTitle: String,
+    val suggestedThumbText: String,
+    val suggestedMinutes: Int,
+    val formatLabel: String,
+    val peakWindow: String
+)
+
 data class ViralBlueprint(
     val id: String,
     val title: String,
@@ -25,7 +37,8 @@ data class ViralBlueprint(
     val thumbnailFrame: String,
     val openingHook: String,
     val archetype: String,
-    val niche: String
+    val niche: String,
+    val recommendedMinutes: Int = 13
 )
 
 data class ScriptScene(
@@ -37,7 +50,11 @@ data class ScriptScene(
     val cameraMove: String,
     val sfxCue: String,
     val assetsNeeded: List<String>,
-    val pauseAfterMs: Int = 350
+    val pauseAfterMs: Int = 350,
+    val speaker: String = "narrator",
+    val hudCounter: String = "",
+    val thoughtBubble: String = "",
+    val popCaption: String = ""
 )
 
 data class SceneAudioTiming(
@@ -63,7 +80,31 @@ data class VellaProject(
     val rawScriptJson: String = "",
     val audioTimeline: List<SceneAudioTiming> = emptyList(),
     val audioDownloadUrl: String = "",
-    val audioEngineUsed: String = ""
+    val audioEngineUsed: String = "",
+    val visualMode: String = "hybrid_m2_m1",
+    val targetMinutes: Int = 12,
+    val mascotAnchor: String = "",
+    val commentWarPrompt: String = "",
+    val sources: List<String> = emptyList(),
+    val hookSummary: String = ""
+)
+
+data class ChannelVideoStat(
+    val videoId: String,
+    val title: String,
+    val views: Long,
+    val publishedLabel: String,
+    val durationSec: Int
+)
+
+data class ChannelSnapshot(
+    val channelName: String = "",
+    val handleOrUrl: String = "",
+    val subscribers: Long = 0L,
+    val videoCount: Int = 0,
+    val joinedDate: String = "",
+    val recentVideos: List<ChannelVideoStat> = emptyList(),
+    val lastCheckedMs: Long = 0L
 )
 
 data class CloudRunInfo(
@@ -77,5 +118,8 @@ data class StudioSettings(
     val githubRepo: String = "",
     val githubToken: String = "",
     val defaultVoice: String = "bm_george",
-    val renderBackend: String = "github_parallel"
+    val renderBackend: String = "kaggle_dual_t4",
+    val visualMode: String = "hybrid_m2_m1",
+    val channelBrandName: String = "Rulorium",
+    val channelHandleOrUrl: String = ""
 )

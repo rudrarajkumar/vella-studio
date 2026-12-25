@@ -40,6 +40,7 @@ object GitHubCloudClient {
                 thumbnailConcept = project.thumbnailConcept,
                 voiceId = project.voiceId,
                 voiceSpeed = project.voiceSpeed,
+                visualMode = project.visualMode,
                 scenes = project.scenes
             )
             val path = "projects/${project.id}/script.json"
@@ -65,7 +66,7 @@ object GitHubCloudClient {
                     throw IllegalStateException("Workflow dispatch failed (HTTP ${resp.code}): ${resp.body?.string().orEmpty().take(200)}")
                 }
             }
-            "Cloud Audio job started for ${project.id}! Tap Check & Sync in ~1-2 mins."
+            "Dual-Voice Cloud Audio started for ${project.id}! Tap Check & Sync in ~1-2 mins."
         }
     }
 
@@ -82,7 +83,7 @@ object GitHubCloudClient {
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
             }
-            "Cloud Daily Outlier Scout triggered!"
+            "Cloud Breakout & Trend Radar triggered!"
         }
     }
 

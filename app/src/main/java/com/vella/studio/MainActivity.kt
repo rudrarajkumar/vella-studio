@@ -1,22 +1,28 @@
 package com.vella.studio
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vella.studio.data.*
@@ -46,11 +52,14 @@ private fun VellaStudioApp() {
     var tab by remember { mutableIntStateOf(0) }
     var settings by remember { mutableStateOf(VellaStore.loadSettings(context, DEFAULT_GITHUB_REPO)) }
     var outliers by remember { mutableStateOf(VellaStore.loadOutliers(context)) }
+    var trends by remember { mutableStateOf(VellaStore.loadTrends(context)) }
+    var channelSnapshot by remember { mutableStateOf(VellaStore.loadChannelSnapshot(context)) }
     var projects by remember { mutableStateOf(VellaStore.loadProjects(context)) }
     var selectedNiche by remember { mutableStateOf("Physics Escalation") }
     var strictNewSmallOnly by remember { mutableStateOf(true) }
     var selectedOutlier by remember { mutableStateOf<OutlierTopic?>(outliers.firstOrNull()) }
     var selectedBlueprint by remember { mutableStateOf<ViralBlueprint?>(null) }
+    var selectedTrend by remember { mutableStateOf<TrendSignal?>(null) }
     var activeProjectId by remember { mutableStateOf(projects.firstOrNull()?.id) }
     var isScanning by remember { mutableStateOf(false) }
     var scoutNote by remember { mutableStateOf("") }
@@ -59,13 +68,58 @@ private fun VellaStudioApp() {
         projects.firstOrNull { it.id == activeProjectId } ?: projects.firstOrNull()
     }
 
+    val exportConfigLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(VellaStore.exportSettingsJson(settings).toByteArray(Charsets.UTF_8))
+                }
+            }.onSuccess {
+                Toast.makeText(context, "Saved vella_config.json locally!", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, "Export failed: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val importConfigLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                val loaded = VellaStore.parseSettingsJson(raw, DEFAULT_GITHUB_REPO)
+                settings = loaded
+                VellaStore.saveSettings(context, loaded)
+            }.onSuccess {
+                Toast.makeText(context, "Config restored from local file!", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, "Restore failed: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     LaunchedEffect(settings.githubRepo) {
-        val cloud = YouTubeOutlierScout.fetchCloudDailyOutliers(settings.githubRepo)
-        if (cloud.isNotEmpty()) {
-            outliers = cloud
-            VellaStore.saveOutliers(context, cloud)
-            if (selectedOutlier == null && selectedBlueprint == null) selectedOutlier = cloud.firstOrNull()
-            scoutNote = "Synced ${cloud.size} verified small-channel breakouts from cloud."
+        val cloudOut = YouTubeOutlierScout.fetchCloudDailyOutliers(settings.githubRepo)
+        if (cloudOut.isNotEmpty()) {
+            outliers = cloudOut
+            VellaStore.saveOutliers(context, cloudOut)
+            if (selectedOutlier == null && selectedBlueprint == null && selectedTrend == null) {
+                selectedOutlier = cloudOut.firstOrNull()
+            }
+        }
+        val cloudTrends = TrendAndChannelEngine.fetchCloudTrends(settings.githubRepo)
+        if (cloudTrends.isNotEmpty()) {
+            trends = cloudTrends
+            VellaStore.saveTrends(context, cloudTrends)
+        } else if (trends.isEmpty()) {
+            val live = TrendAndChannelEngine.scanUpcomingTrendsLive()
+            if (live.isNotEmpty()) {
+                trends = live
+                VellaStore.saveTrends(context, live)
+            }
         }
     }
 
@@ -74,6 +128,7 @@ private fun VellaStudioApp() {
             "Scout" to Icons.Rounded.Explore,
             "Script" to Icons.Rounded.EditNote,
             "Audio" to Icons.Rounded.GraphicEq,
+            "Channel" to Icons.Rounded.BarChart,
             "Studio" to Icons.Rounded.Settings
         )
     }
@@ -83,10 +138,19 @@ private fun VellaStudioApp() {
         topBar = {
             TopAppBar(
                 title = {
-                    Row {
-                        Text("VELLA", color = VellaColors.Emerald, fontWeight = FontWeight.Black, fontSize = 19.sp, letterSpacing = 1.2.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("VELLA", color = VellaColors.Emerald, fontWeight = FontWeight.Black, fontSize = 18.sp, letterSpacing = 1.2.sp)
                         Spacer(Modifier.width(6.dp))
-                        Text("STUDIO", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 19.sp, letterSpacing = 1.2.sp)
+                        Text("STUDIO", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.2.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            settings.channelBrandName,
+                            color = VellaColors.TextMuted,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = VellaColors.Bg)
@@ -99,7 +163,7 @@ private fun VellaStudioApp() {
                         selected = tab == idx,
                         onClick = { tab = idx },
                         icon = { Icon(icon, label) },
-                        label = { Text(label, fontSize = 11.5.sp) },
+                        label = { Text(label, fontSize = 10.5.sp, maxLines = 1, softWrap = false) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Color.Black,
                             selectedTextColor = VellaColors.Emerald,
@@ -121,6 +185,7 @@ private fun VellaStudioApp() {
             when (tab) {
                 0 -> ScoutTabScreen(
                     outliers = outliers,
+                    trends = trends,
                     selectedNiche = selectedNiche,
                     strictNewSmallOnly = strictNewSmallOnly,
                     isScanning = isScanning,
@@ -139,7 +204,22 @@ private fun VellaStudioApp() {
                                 VellaStore.saveOutliers(context, merged)
                                 scoutNote = "Found ${found.size} verified small-channel breakouts! Top: ${found.first().outlierScore}x (${PromptBridge.formatCompact(found.first().subscribers)} subs)."
                             } else {
-                                scoutNote = "0 strict small breakouts in this query — try 'All Small (<120K)' or use 'All-IQ Viral Picks (10)'."
+                                scoutNote = "0 strict small breakouts in this query — try 'All Small (<120K)', 'Trends', or 'All-IQ 10'."
+                            }
+                            isScanning = false
+                        }
+                    },
+                    onScanTrends = {
+                        scope.launch {
+                            isScanning = true
+                            scoutNote = "Scanning Google Trends (US + IN) & 30-day lookahead radar..."
+                            val live = TrendAndChannelEngine.scanUpcomingTrendsLive()
+                            if (live.isNotEmpty()) {
+                                trends = live
+                                VellaStore.saveTrends(context, live)
+                                scoutNote = "Predicted ${live.size} upcoming viral angles!"
+                            } else {
+                                scoutNote = "Could not fetch live RSS right now — check connection."
                             }
                             isScanning = false
                         }
@@ -147,24 +227,35 @@ private fun VellaStudioApp() {
                     onSyncCloud = {
                         scope.launch {
                             isScanning = true
-                            val cloud = YouTubeOutlierScout.fetchCloudDailyOutliers(settings.githubRepo)
-                            if (cloud.isNotEmpty()) {
-                                outliers = cloud
-                                VellaStore.saveOutliers(context, cloud)
-                                scoutNote = "Loaded ${cloud.size} verified small-channel breakouts from cloud."
-                            } else {
-                                scoutNote = "Cloud feed pending — tap Run Cloud Scout in Studio tab."
+                            val cloudOut = YouTubeOutlierScout.fetchCloudDailyOutliers(settings.githubRepo)
+                            val cloudTr = TrendAndChannelEngine.fetchCloudTrends(settings.githubRepo)
+                            if (cloudOut.isNotEmpty()) {
+                                outliers = cloudOut
+                                VellaStore.saveOutliers(context, cloudOut)
                             }
+                            if (cloudTr.isNotEmpty()) {
+                                trends = cloudTr
+                                VellaStore.saveTrends(context, cloudTr)
+                            }
+                            scoutNote = "Synced ${cloudOut.size} breakouts & ${cloudTr.size} cloud trends."
                             isScanning = false
                         }
                     },
                     onUseTopic = { topic ->
                         selectedBlueprint = null
+                        selectedTrend = null
                         selectedOutlier = topic
+                        tab = 1
+                    },
+                    onUseTrend = { tr ->
+                        selectedBlueprint = null
+                        selectedOutlier = null
+                        selectedTrend = tr
                         tab = 1
                     },
                     onUseBlueprint = { bp ->
                         selectedOutlier = null
+                        selectedTrend = null
                         selectedBlueprint = bp
                         tab = 1
                     }
@@ -172,11 +263,14 @@ private fun VellaStudioApp() {
                 1 -> ScriptBridgeTabScreen(
                     selectedOutlier = selectedOutlier,
                     selectedBlueprint = selectedBlueprint,
+                    selectedTrend = selectedTrend,
                     activeProject = activeProject,
-                    defaultVoice = settings.defaultVoice,
+                    channelSnapshot = channelSnapshot,
+                    settings = settings,
                     onClearSelection = {
                         selectedOutlier = null
                         selectedBlueprint = null
+                        selectedTrend = null
                     },
                     onProjectImported = { proj ->
                         val updated = listOf(proj) + projects.filterNot { it.id == proj.id }
@@ -194,7 +288,7 @@ private fun VellaStudioApp() {
                             selectedHookIndex = idx,
                             scenes = newScenes,
                             rawScriptJson = PromptBridge.exportProjectScriptJson(
-                                cur.title, cur.thumbnailText, cur.thumbnailConcept, cur.voiceId, cur.voiceSpeed, newScenes
+                                cur.title, cur.thumbnailText, cur.thumbnailConcept, cur.voiceId, cur.voiceSpeed, cur.visualMode, newScenes
                             )
                         )
                         val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
@@ -211,7 +305,7 @@ private fun VellaStudioApp() {
                         val updatedProj = cur.copy(
                             voiceId = v,
                             rawScriptJson = PromptBridge.exportProjectScriptJson(
-                                cur.title, cur.thumbnailText, cur.thumbnailConcept, v, cur.voiceSpeed, cur.scenes
+                                cur.title, cur.thumbnailText, cur.thumbnailConcept, v, cur.voiceSpeed, cur.visualMode, cur.scenes
                             )
                         )
                         val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
@@ -230,7 +324,22 @@ private fun VellaStudioApp() {
                         VellaStore.saveProjects(context, updatedList)
                     }
                 )
-                3 -> SettingsTabScreen(
+                3 -> ChannelTabScreen(
+                    settings = settings,
+                    snapshot = channelSnapshot,
+                    trends = trends,
+                    outliers = outliers,
+                    onUpdateChannelBrand = { name, handle ->
+                        val updated = settings.copy(channelBrandName = name, channelHandleOrUrl = handle)
+                        settings = updated
+                        VellaStore.saveSettings(context, updated)
+                    },
+                    onSnapshotFetched = { snap ->
+                        channelSnapshot = snap
+                        VellaStore.saveChannelSnapshot(context, snap)
+                    }
+                )
+                4 -> SettingsTabScreen(
                     settings = settings,
                     projects = projects,
                     activeProjectId = activeProject?.id,
@@ -238,6 +347,8 @@ private fun VellaStudioApp() {
                         settings = s
                         VellaStore.saveSettings(context, s)
                     },
+                    onExportConfig = { exportConfigLauncher.launch("vella_config.json") },
+                    onImportConfig = { importConfigLauncher.launch(arrayOf("application/json", "*/*")) },
                     onSelectProject = { p ->
                         activeProjectId = p.id
                         tab = 1

@@ -1,4 +1,4 @@
-name: Daily Viral Outlier Scout
+name: Daily Viral Breakout & Trend Radar
 
 on:
   schedule:
@@ -16,11 +16,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run Keyless YouTube Outlier Scout
+      - name: Run Keyless Small-Channel Breakout Scout
         run: python3 cloud/outlier_scout.py
-      - name: Commit Fresh Daily Outliers
+      - name: Run Keyless Upcoming Trend Predictor
+        run: python3 cloud/trend_predictor.py
+      - name: Commit Fresh Daily Radar
         run: |
           git config user.name "Vella Studio Bot"
           git config user.email "bot@vella.studio"
-          git add cloud/data/daily_outliers.json
-          git diff --cached --quiet || (git commit -m "Update daily viral outliers" && git push)
+          git add cloud/data/daily_outliers.json cloud/data/daily_trends.json
+          git diff --cached --quiet || (git commit -m "Update daily breakouts & upcoming trends" && git push)

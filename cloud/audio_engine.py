@@ -8,10 +8,17 @@ import numpy as np
 import soundfile as sf
 
 EDGE_VOICE_MAP = {
-    "bm_george": "en-GB-RyanNeural",
-    "am_michael": "en-US-AndrewNeural",
-    "am_adam": "en-US-ChristopherNeural",
-    "af_heart": "en-US-AriaNeural",
+    "bm_george": ("en-GB-RyanNeural", "en-US-GuyNeural"),
+    "am_michael": ("en-US-AndrewNeural", "en-US-BrianNeural"),
+    "am_adam": ("en-US-ChristopherNeural", "en-GB-ThomasNeural"),
+    "af_heart": ("en-US-AriaNeural", "en-US-GuyNeural"),
+}
+
+KOKORO_CHAR_PAIR = {
+    "bm_george": "am_puck",
+    "am_michael": "bm_lewis",
+    "am_adam": "am_puck",
+    "af_heart": "am_puck",
 }
 
 def split_sentences(text: str, max_chars: int = 220):
@@ -38,7 +45,6 @@ def split_sentences(text: str, max_chars: int = 220):
                     buf = w
             if buf:
                 atomic.append(buf)
-
     chunks = []
     cur = ""
     for p in atomic:
@@ -59,6 +65,9 @@ def fmt_srt_time(ms: int) -> str:
     rem = ms % 1000
     return f"{h:02d}:{m:02d}:{s:02d},{rem:03d}"
 
+def kokoro_lang_for(voice_id: str) -> str:
+    return "en-gb" if voice_id.lower().startswith("b") else "en-us"
+
 def synth_kokoro(scenes, voice: str, speed: float, model_path: str, voices_path: str):
     if not (os.path.isfile(model_path) and os.path.getsize(model_path) > 1_000_000):
         raise FileNotFoundError("Kokoro ONNX model not downloaded")
@@ -66,6 +75,7 @@ def synth_kokoro(scenes, voice: str, speed: float, model_path: str, voices_path:
         raise FileNotFoundError("Kokoro voices.bin not downloaded")
     from kokoro_onnx import Kokoro
     kokoro = Kokoro(model_path, voices_path)
+    char_voice = KOKORO_CHAR_PAIR.get(voice, "am_puck")
     sr = 24000
     all_pcm = []
     timings = []
@@ -74,10 +84,18 @@ def synth_kokoro(scenes, voice: str, speed: float, model_path: str, voices_path:
     for sc in scenes:
         num = int(sc.get("sceneNumber", len(timings) + 1))
         text = str(sc.get("narration", "")).strip()
+        speaker = str(sc.get("speaker", "narrator")).lower().strip()
         pause_ms = max(0, int(sc.get("pauseAfterMs", 350)))
+        active_voice = char_voice if speaker == "character" else voice
+        active_speed = min(1.18, speed * 1.06) if speaker == "character" else speed
+        active_lang = kokoro_lang_for(active_voice)
+
         scene_chunks = []
         for chunk in split_sentences(text):
-            samples, sample_rate = kokoro.create(chunk, voice=voice, speed=speed, lang="en-us")
+            try:
+                samples, sample_rate = kokoro.create(chunk, voice=active_voice, speed=active_speed, lang=active_lang)
+            except Exception:
+                samples, sample_rate = kokoro.create(chunk, voice=voice, speed=speed, lang=kokoro_lang_for(voice))
             sr = sample_rate
             scene_chunks.append(samples.astype(np.float32))
             scene_chunks.append(np.zeros(int(sr * 0.12), dtype=np.float32))
@@ -88,6 +106,7 @@ def synth_kokoro(scenes, voice: str, speed: float, model_path: str, voices_path:
         timings.append({
             "sceneNumber": num,
             "chapter": sc.get("chapter", ""),
+            "speaker": speaker,
             "startMs": cursor_ms,
             "endMs": cursor_ms + dur_ms,
             "durationMs": dur_ms,
@@ -101,7 +120,7 @@ def synth_kokoro(scenes, voice: str, speed: float, model_path: str, voices_path:
 
 async def synth_edge_fallback(scenes, voice_id: str, out_dir: str):
     import edge_tts
-    edge_voice = EDGE_VOICE_MAP.get(voice_id, "en-GB-RyanNeural")
+    narr_v, char_v = EDGE_VOICE_MAP.get(voice_id, ("en-GB-RyanNeural", "en-US-GuyNeural"))
     sr = 24000
     all_pcm = []
     timings = []
@@ -110,13 +129,17 @@ async def synth_edge_fallback(scenes, voice_id: str, out_dir: str):
     for i, sc in enumerate(scenes):
         num = int(sc.get("sceneNumber", i + 1))
         text = str(sc.get("narration", "")).strip()
+        speaker = str(sc.get("speaker", "narrator")).lower().strip()
         pause_ms = max(0, int(sc.get("pauseAfterMs", 350)))
+        edge_v = char_v if speaker == "character" else narr_v
+        rate = "+6%" if speaker == "character" else "+0%"
+
         if text:
             p_mp3 = os.path.join(out_dir, f"sc_{num:03d}.mp3")
             p_wav = os.path.join(out_dir, f"sc_{num:03d}.wav")
             for attempt in range(2):
                 try:
-                    comm = edge_tts.Communicate(text, voice=edge_voice)
+                    comm = edge_tts.Communicate(text, voice=edge_v, rate=rate)
                     await comm.save(p_mp3)
                     break
                 except Exception:
@@ -138,6 +161,7 @@ async def synth_edge_fallback(scenes, voice_id: str, out_dir: str):
         timings.append({
             "sceneNumber": num,
             "chapter": sc.get("chapter", ""),
+            "speaker": speaker,
             "startMs": cursor_ms,
             "endMs": cursor_ms + dur_ms,
             "durationMs": dur_ms,
@@ -147,7 +171,7 @@ async def synth_edge_fallback(scenes, voice_id: str, out_dir: str):
         all_pcm.append(pcm)
 
     full_audio = np.concatenate(all_pcm) if all_pcm else np.zeros(sr, dtype=np.float32)
-    return full_audio, sr, timings, edge_voice
+    return full_audio, sr, timings, f"{narr_v} + {char_v}"
 
 def main():
     ap = argparse.ArgumentParser()
@@ -172,11 +196,11 @@ def main():
 
     try:
         pcm, sr, timings = synth_kokoro(scenes, voice, speed, args.model, args.voices)
-        engine_used = f"kokoro-onnx ({voice})"
+        engine_used = f"kokoro-dual ({voice})"
     except Exception as e:
-        print(f"Kokoro-ONNX fallback triggered ({e}); using edge-tts...")
-        pcm, sr, timings, edge_v = asyncio.run(synth_edge_fallback(scenes, voice, args.out_dir))
-        engine_used = f"edge-tts ({edge_v})"
+        print(f"Kokoro-ONNX fallback triggered ({e}); using dual-voice edge-tts...")
+        pcm, sr, timings, edge_label = asyncio.run(synth_edge_fallback(scenes, voice, args.out_dir))
+        engine_used = f"edge-dual ({edge_label})"
 
     wav_path = os.path.join(args.out_dir, "narration.wav")
     sf.write(wav_path, pcm, sr)

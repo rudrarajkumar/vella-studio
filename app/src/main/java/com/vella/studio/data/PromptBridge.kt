@@ -2,56 +2,79 @@ package com.vella.studio.data
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
 object PromptBridge {
+
+    val suggestedBrandNames: List<Pair<String, String>> = listOf(
+        "Rulorium" to "0 YT matches • Lab of broken rules",
+        "Vellascope" to "0 YT matches • Reality through a wild lens",
+        "Scalevex" to "0 YT matches • Scale pushed past breaking"
+    )
 
     val allIqBlueprints: List<ViralBlueprint> = listOf(
         ViralBlueprint(
             id = "bp_heavy_step",
             title = "What If Every Step You Took Was Twice as Heavy?",
             thumbnailText = "STEP 28: EARTH CRACKS",
-            thumbnailFrame = "Regular commuter taking one casual step on a crosswalk as the asphalt erupts downward and yellow taxis launch into the air",
+            thumbnailFrame = "Regular commuter taking one casual step on a backlit hazy crosswalk as asphalt explodes downward and taxis lift off",
             openingHook = "Step one is normal. Step twelve puts you straight through the floor. By step forty, there is no Earth left to stand on.",
             archetype = "Exponential Escalation",
-            niche = "Physics Escalation"
+            niche = "Physics Escalation",
+            recommendedMinutes = 14
+        ),
+        ViralBlueprint(
+            id = "bp_swap_india_japan",
+            title = "An Indian Kid and a Japanese Kid SWAP Lives for 48 Hours (1 Rule)",
+            thumbnailText = "FIRST TO QUIT LOSES",
+            thumbnailFrame = "Split-lighting cinematic 3D frame: one kid stepping out of shoes at a Japanese gate vs another squeezing into a bustling Indian auto-rickshaw",
+            openingHook = "Two eleven-year-olds swap schools, homes, and rules. One rule: the first one who says 'I want to go home' loses. Pick your winner now.",
+            archetype = "Two-Worlds 1-Rule Swap",
+            niche = "Rule-Breaking Powers",
+            recommendedMinutes = 10
         ),
         ViralBlueprint(
             id = "bp_raindrop_car",
             title = "What If Every Drop of Rain Weighed as Much as a Car?",
             thumbnailText = "1 RAINDROP = 2 TONS",
-            thumbnailFrame = "Single crystal-clear raindrop smashing clean through the roof of a city bus in crisp mid-day slow motion",
+            thumbnailFrame = "Single crystal-clear backlit raindrop smashing clean through the roof of a city bus in crisp slow motion",
             openingHook = "It starts with one single drop on a quiet street. Before the first puddle forms, every roof in the city is gone.",
             archetype = "Ordinary Object • Extreme Scale",
-            niche = "Impossible Scale"
+            niche = "Impossible Scale",
+            recommendedMinutes = 13
         ),
         ViralBlueprint(
             id = "bp_blink_shrink",
             title = "What If You Shrank by Half Every Time You Blinked?",
             thumbnailText = "BLINK 20: MICROSCOPIC",
-            thumbnailFrame = "Tiny human standing on the rim of a white coffee mug staring up at a housefly the size of a jumbo jet",
+            thumbnailFrame = "Tiny person standing on the rim of a coffee mug staring up at a housefly the size of a jumbo jet in golden morning mist",
             openingHook = "You blink fifteen times a minute. By blink ten you are fighting ants. By blink forty, you fall straight through solid steel.",
             archetype = "Exponential Escalation",
-            niche = "Cosmic & Dimensions"
+            niche = "Cosmic & Dimensions",
+            recommendedMinutes = 13
         ),
         ViralBlueprint(
             id = "bp_giant_ant",
             title = "What If One Ant Grew Twice as Big Every Minute?",
             thumbnailText = "MINUTE 18: CITY-SIZED",
-            thumbnailFrame = "Photoreal black ant towering over the Golden Gate Bridge, calmly stepping over tiny yellow buses in coastal fog",
+            thumbnailFrame = "Photoreal giant black ant towering over a foggy suspension bridge, calmly stepping over tiny yellow buses",
             openingHook = "Minute one, you step over it. Minute twelve, it flips your car. At minute twenty-five, the army runs out of missiles.",
             archetype = "Ordinary Object • Extreme Scale",
-            niche = "Impossible Scale"
+            niche = "Impossible Scale",
+            recommendedMinutes = 14
         ),
         ViralBlueprint(
             id = "bp_midas_air",
             title = "What If Everything You Touched Turned to Gold—Including Air?",
             thumbnailText = "1 BREATH = SOLID GOLD",
-            thumbnailFrame = "Person trying to exhale in a sunlit room as the air around their mouth erupts into jagged shattering golden crystal",
+            thumbnailFrame = "Person trying to exhale in a sunlit dusty room as the air around their mouth erupts into jagged shattering golden crystal",
             openingHook = "Everyone knows the story of King Midas. Nobody ever asks what happens the very first second he takes a breath.",
             archetype = "Rule-Breaking Constraint",
-            niche = "Rule-Breaking Powers"
+            niche = "Rule-Breaking Powers",
+            recommendedMinutes = 12
         ),
         ViralBlueprint(
             id = "bp_unstoppable_coin",
@@ -60,72 +83,93 @@ object PromptBridge {
             thumbnailFrame = "White-hot glowing coin slicing a clean molten tunnel straight through a glass skyscraper leaving a plasma trail",
             openingHook = "You flick a quarter off a rooftop. Air cannot stop it. Concrete cannot stop it. Three minutes later, it comes back from behind you.",
             archetype = "Ordinary Object • Extreme Scale",
-            niche = "Physics Escalation"
+            niche = "Physics Escalation",
+            recommendedMinutes = 13
         ),
         ViralBlueprint(
             id = "bp_sideways_gravity",
             title = "What If Gravity Pulled Sideways for 24 Hours?",
             thumbnailText = "EVERYTHING FALLS EAST",
-            thumbnailFrame = "Manhattan skyscrapers turned into sheer cliffs as buses, trees, and ocean water pour sideways across the open sky",
+            thumbnailFrame = "Manhattan skyscrapers turned into sheer cliffs as buses, trees, and ocean water pour sideways across a misty sunset sky",
             openingHook = "At 9:00 AM, down becomes east. Every wall becomes a floor—and if you are outside, you have nothing left to grab.",
             archetype = "Physics Inversion",
-            niche = "Cosmic & Dimensions"
+            niche = "Cosmic & Dimensions",
+            recommendedMinutes = 14
         ),
         ViralBlueprint(
             id = "bp_doubling_second",
             title = "What If One Second Lasted Twice as Long Every Second?",
             thumbnailText = "SECOND 30 = 1,000 YEARS",
-            thumbnailFrame = "Person walking calmly past frozen rain and a suspended speeding train while a digital stopwatch glows 00:00:09",
+            thumbnailFrame = "Person walking calmly past frozen rain and a suspended speeding train while a stopwatch glows 00:00:09",
             openingHook = "You check your watch. One second passes. Then two. By second thirty, you walk across a frozen ocean while empires turn to dust.",
             archetype = "Exponential Escalation",
-            niche = "Rule-Breaking Powers"
+            niche = "Rule-Breaking Powers",
+            recommendedMinutes = 14
         ),
         ViralBlueprint(
             id = "bp_steal_gravity",
             title = "What If You Stole 1% of Earth's Gravity Every Hour?",
             thumbnailText = "HOUR 40: OCEANS LEAVE",
-            thumbnailFrame = "Regular person floating calmly above a city while the entire Atlantic Ocean rises into giant silver spheres drifting into space",
+            thumbnailFrame = "Regular person sitting calmly on a rooftop while the entire Atlantic Ocean rises into giant silver spheres drifting into space",
             openingHook = "Hour one, you jump a little higher. Hour twenty, cars drift off highways. Hour sixty, the sky itself floats away.",
             archetype = "Physics Inversion",
-            niche = "Cosmic & Dimensions"
-        ),
-        ViralBlueprint(
-            id = "bp_never_stop_growing",
-            title = "What If You Could Never Stop Growing Taller?",
-            thumbnailText = "DAY 15: ABOVE CLOUDS",
-            thumbnailFrame = "Giant human sitting awkwardly on Mount Everest with tiny commercial airliners buzzing past their shoulders",
-            openingHook = "Day one, you hit your head on the doorframe. Day ten, you step over Manhattan. Day thirty, you touch the Moon—and crack it.",
-            archetype = "Microscopic-to-Cosmic",
-            niche = "Impossible Scale"
+            niche = "Cosmic & Dimensions",
+            recommendedMinutes = 13
         )
     )
+
+    fun autoDecideLengthAndFormat(title: String, niche: String): Pair<Int, String> {
+        val low = "$title $niche".lowercase(Locale.US)
+        return when {
+            listOf("swap", "kid", "student", "school", "vs ", "country", "life", "24 hours", "day in").any { it in low } ->
+                10 to "10m • 1-Rule Two-Worlds Duel (clears 8m mid-rolls at high completion)"
+            listOf("history", "billion", "dimension", "universe", "galaxy", "every step", "every jump", "every punch", "twice").any { it in low } ->
+                14 to "14m • Deep Escalation Cinema Epic (maximum session watch-time)"
+            else ->
+                12 to "12m • Hybrid Cinema-Diorama Feature"
+        }
+    }
 
     fun buildStage1ScriptPrompt(
         outlier: OutlierTopic?,
         blueprint: ViralBlueprint?,
+        trend: TrendSignal?,
         customIdea: String,
-        targetMinutes: Int = 12
+        targetMinutes: Int,
+        channelBrandName: String,
+        visualMode: String
     ): String {
         val targetWords = targetMinutes * 155
-        val sceneCount = (targetMinutes * 3).coerceIn(18, 48)
+        val sceneCount = (targetMinutes * 3).coerceIn(22, 48)
+        val styleSpec = when (visualMode) {
+            "mode1_toon" -> "MODE 1 TOON-3D DIORAMA: Clean cel-shaded 3D worlds with black outlines, comic thought bubbles, dashed sightlines, and 1-3 word bold pop-captions."
+            "mode2_cinema" -> "MODE 2 CINEMA-3D ATMOSPHERIC: Realistic backlit PBR scenes, volumetric mist/embers, shallow depth-of-field, and clean top-center HUD counters."
+            else -> "HYBRID MODE 2+1 (CINEMA-DIORAMA BLEND): Realistic backlit Mode-2 atmospheric 3D scenes (mist, embers, rim light, top-center HUD counters like 'STEP 28' or '4,500,000,000 YEARS AGO') BLENDED with Mode-1 visual clarity overlays (short comic thought-bubbles for internal reactions + punchy 1-3 word bold pop-captions on twist moments)."
+        }
+
         val inspiration = when {
+            trend != null -> {
+                "UPCOMING TREND SIGNAL (${trend.source} • ${trend.trafficLabel} • ${trend.peakWindow}):\n" +
+                    "- Signal Note: \"${trend.keyword}\"\n" +
+                    "- Recommended Title: \"${trend.suggestedTitle}\"\n" +
+                    "- Thumbnail Text Target: \"${trend.suggestedThumbText}\"\n" +
+                    "TASK: Build an original, high-retention 3D script timed to catch this rising wave."
+            }
             blueprint != null -> {
                 "ENGINEERED ALL-IQ VIRAL BLUEPRINT:\n" +
                     "- Title: \"${blueprint.title}\"\n" +
                     "- Archetype: ${blueprint.archetype}\n" +
                     "- Thumbnail Text Target: \"${blueprint.thumbnailText}\"\n" +
                     "- Thumbnail Frame Target: ${blueprint.thumbnailFrame}\n" +
-                    "- Seed Hook Idea: \"${blueprint.openingHook}\"\n" +
-                    "TASK: Expand this original blueprint into an unforgettable, binge-worthy 3D film script."
+                    "- Seed Hook: \"${blueprint.openingHook}\""
             }
             outlier != null -> {
-                val ageInfo = if (outlier.channelAgeDays >= 0) "${outlier.channelAgeDays} days old" else "small channel"
-                val vidInfo = if (outlier.videoCount > 0) "${outlier.videoCount} total uploads" else ""
-                "PROVEN SMALL-CHANNEL BREAKOUT REFERENCE (DO NOT COPY DIRECTLY):\n" +
+                val ageInfo = if (outlier.channelAgeDays >= 0) "${outlier.channelAgeDays}d old" else "small channel"
+                "SMALL-CHANNEL BREAKOUT REFERENCE (DO NOT COPY DIRECTLY):\n" +
                     "- Breakout Title: \"${outlier.title}\"\n" +
-                    "- Small Channel: ${outlier.channelName} (${formatCompact(outlier.subscribers)} subs, $ageInfo ${if (vidInfo.isNotBlank()) "• $vidInfo" else ""})\n" +
-                    "- Video Performance: ${formatCompact(outlier.views)} views (${outlier.outlierScore}x bigger than the channel!)\n" +
-                    "TASK: Extract WHY this small channel's video blew up, then ALTER the core mechanic into a sharper, 100% original 'What If' angle with higher physical stakes so it beats the original without copying it."
+                    "- Small Channel: ${outlier.channelName} (${formatCompact(outlier.subscribers)} subs, $ageInfo)\n" +
+                    "- Video Performance: ${formatCompact(outlier.views)} views (${outlier.outlierScore}x breakout)\n" +
+                    "TASK: Reverse-engineer WHY viewers clicked and stayed, then ALTER the mechanic into a fresher, higher-stakes 100% original concept."
             }
             else -> {
                 "USER PREMISE: \"${customIdea.ifBlank { "What If Every Step You Took Was Twice as Heavy?" }}\""
@@ -133,30 +177,42 @@ object PromptBridge {
         }
 
         return """
-You are the Head Director & Retention Scriptwriter for Vella Studio, a viral 3D long-form 'What If' YouTube channel (Slot Studio documentary-cinematic style).
+You are the Head Director, Researcher & Retention Scriptwriter for "$channelBrandName", a breakout 3D long-form YouTube channel built with Vella Studio.
 
 $inspiration
 
-THE ALL-IQ RETENTION & ALGORITHM FORMULA (STRICT — EVERY RULE REQUIRED):
-1. ZERO-JARGON TITLE (< 1.2s comprehension): Must use everyday physical words anyone (educated, uneducated, young, old) instantly feels—NO academic words (no entropy, relativity, quantum, thermodynamics). Format: "What If [One Simple Impossible Rule]?"
-2. DUAL-BRAIN HOOK TRAP:
-   - Casual viewers click & stay for immediate visceral 3D chaos (cars flipping, streets splitting, oceans lifting).
-   - Analytical / educated viewers stay because the physics math & edge-case loopholes actually make sense (mention real concrete numbers: mph, tons, meters, minutes, real landmarks).
-3. THUMBNAIL TEXT: 2 to 5 ULTRA-BOLD UPPERCASE WORDS showing an instant scale or physics shock (examples: "STEP 28: EARTH CRACKS", "1 RAINDROP = 2 TONS", "MACH 1 ON FOOT", "PUNCH 20 OF 228"). Single dramatic 3D physics-impact frame with one clean empty corner for the text.
-4. 5 COLD-OPEN HOOK DRAFTS: Write 5 distinct 15-second openings. Hook #1 (index 0) MUST be the strongest: immediate visual payoff in second 1, crystal-clear rule by second 8, and a shocking escalation tease by second 15. Zero "Hey guys", zero channel intros.
-5. ESCALATION LADDER (DEFEATS MID-VIDEO DROP-OFF): Target ~$targetMinutes minutes (~$targetWords words) across $sceneCount scenes. Escalate physical scale every 60-90 seconds:
-   Body/Room -> Street/Vehicle -> Skyscraper/City -> Mountain/Ocean -> Moon/Earth -> Sun/Galaxy -> Mind-Bending Quiet Ending Twist.
-6. HUMAN EMOTIONAL ANCHOR (HIGH SATISFACTION & SHARES): Include ONE small recurring human detail throughout the chaos (e.g. a stray dog, a spilled coffee cup, a commuter's wristwatch, a kid's paper plane) and resolve it cleanly in the final 30 seconds so it feels like a real short film.
-7. PURE SPOKEN NARRATION: Crisp, rhythmic, short sentences. Active verbs. ZERO stage directions or bracketed sound notes inside the "narration" field.
-8. BUILDABLE 3D ASSETS: Every scene must list concrete 3D props buildable in Blender / Poly Haven (e.g., "city_street", "yellow_taxi", "skyscraper", "earth_globe", "shockwave_ring", "human_character").
+VISUAL STYLE LOCK:
+$styleSpec
 
-OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
+2026 ALGORITHM & ALL-IQ RETENTION RULES (EVERY RULE MANDATORY):
+1. ZERO-JARGON TITLE (< 1.2s comprehension): Everyday physical words anyone (educated, uneducated, young, old) instantly feels—NO academic jargon in title or thumbnail.
+2. FIRST 20s "1-RULE BET" HOOK: Deliver an instant visual shock in second 1, state the single unbreakable rule by second 8, and give viewers a mental bet/question by second 20 so they CANNOT click away.
+3. 40-SECOND ATTENTION RESET + DUAL-VOICE ACTING:
+   - Alternate a warm, calm documentary "narrator" with brief, witty 1-sentence "character" interjections (e.g. "ow, hot!", "hey, that's my shoe", "nope, nope, nope") every 3-5 scenes so it feels alive and human, never robotic AI slop.
+4. ESCALATION LADDER (~$targetMinutes minutes / ~$targetWords words across $sceneCount scenes):
+   Escalate stakes every 60-90 seconds from intimate human scale -> street/city -> national/ocean -> planetary/cosmic (or morning -> climax -> emotional twist for life swaps).
+5. RECURRING EMOTIONAL MASCOT / PROP ANCHOR: Introduce ONE small, lovable recurring anchor (a patch of slime named Kevin, a stray dog, a folding chair, a cracked wristwatch, a tiffin box) and deliver a warm full-circle callback in the final 25 seconds to maximize 5-star viewer satisfaction and shares.
+6. REAL FACT-CHECKED RESEARCH (NO FAKE CITATIONS): Include 3 to 6 real, verifiable scientific facts or real-world statistics as plain strings in the "sources" array (with honest uncertainty noted where science isn't settled). Never invent fake study names or fake URLs.
+7. PACKAGING:
+   - "thumbnailText": 2 to 5 ULTRA-BOLD UPPERCASE WORDS tucked cleanly in one empty sky/background corner.
+   - "commentWarPrompt": One irresistible binary choice question (e.g., "Which side survives? Comment A or B").
+   - "hookSummary": 3 punchy lines for the top of the YouTube description.
+8. PURE SPOKEN NARRATION: Put ZERO stage directions or brackets inside "narration". Put visual overlays in "hudCounter", "thoughtBubble", and "popCaption".
+
+OUTPUT FORMAT — RETURN ONLY VALID RAW JSON:
 {
   "title": "What If ...?",
   "thumbnailText": "2 TO 5 WORDS",
-  "thumbnailConcept": "Single dramatic 3D physics-impact frame with clean corner for bold text",
+  "thumbnailConcept": "Single dramatic 3D impact frame with clean empty corner for bold white text",
+  "mascotAnchor": "e.g., Folding chair + tiny stray dog named Milo",
+  "hookSummary": "3 crisp lines summarizing the 1-rule premise and stakes for the YouTube description.",
+  "commentWarPrompt": "Who gives up first—or how far would YOU make it? Comment below!",
+  "sources": [
+    "Real physics/fact note 1 (verifiable source or physical constant)",
+    "Real physics/fact note 2"
+  ],
   "hooks": [
-    "Hook 1 (strongest 15-second cold open, ~35 words)",
+    "Hook 1 (strongest 20-second cold open with 1-rule bet)",
     "Hook 2",
     "Hook 3",
     "Hook 4",
@@ -165,25 +221,176 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
   "scenes": [
     {
       "sceneNumber": 1,
-      "chapter": "0:00 The First Rule",
+      "chapter": "The First Rule",
       "escalationLevel": "Level 1 - Street",
+      "speaker": "narrator",
       "narration": "Pure spoken narration text only. Short punchy sentences.",
-      "visualSummary": "Exact 3D staging, subject position, lighting, and physical action",
-      "cameraMove": "slow push-in / orbital pan / whip-zoom / low-angle crane",
+      "visualSummary": "Mode 2 atmospheric lighting + concrete 3D action + character pose",
+      "cameraMove": "slow push-in / low-angle crane / orbital pan / whip-zoom",
       "sfxCue": "deep_bass_boom / sonic_crack / city_ambience / heartbeat_riser",
+      "hudCounter": "STEP 1 • 75 KG",
+      "thoughtBubble": "",
+      "popCaption": "ONE RULE",
       "assetsNeeded": ["city_street", "yellow_taxi", "human_character"],
-      "pauseAfterMs": 350
+      "pauseAfterMs": 320
     }
   ]
 }
         """.trimIndent()
     }
 
+    fun buildYouTubeDescription(
+        project: VellaProject,
+        channelSnapshot: ChannelSnapshot?,
+        brandName: String
+    ): String {
+        val todayStr = SimpleDateFormat("d MMMM yyyy", Locale.US).format(Date())
+        val sb = StringBuilder()
+
+        sb.appendLine(project.hookSummary.ifBlank { project.title })
+        sb.appendLine()
+
+        if (project.commentWarPrompt.isNotBlank()) {
+            sb.appendLine("${project.commentWarPrompt} 👇")
+            sb.appendLine()
+        }
+
+        val chapterLines = buildChapterLines(project)
+        if (chapterLines.isNotEmpty()) {
+            sb.appendLine("CHAPTERS")
+            chapterLines.forEach { sb.appendLine(it) }
+            sb.appendLine()
+        }
+
+        val related = channelSnapshot?.recentVideos.orEmpty().take(3)
+        if (related.isNotEmpty()) {
+            sb.appendLine("Watch next on $brandName:")
+            related.forEach { v -> sb.appendLine("${v.title}: https://youtu.be/${v.videoId}") }
+            sb.appendLine()
+        }
+
+        if (project.sources.isNotEmpty()) {
+            sb.appendLine("Research & Sources (checked $todayStr):")
+            project.sources.forEach { src -> sb.appendLine("- $src") }
+            sb.appendLine()
+        }
+
+        sb.appendLine("Note: Characters and scenarios are fictionalized thought experiments checked against real physics and public data; where science is uncertain, we state it clearly. All scenes are custom 3D animation. Narration: AI voice.")
+        sb.appendLine()
+        val cleanTag = brandName.lowercase(Locale.US).replace(Regex("[^a-z0-9]"), "")
+        sb.append("#whatif #3danimation #$cleanTag")
+        return sb.toString().trim()
+    }
+
+    private fun buildChapterLines(project: VellaProject): List<String> {
+        val out = mutableListOf<String>()
+        val timingByScene = project.audioTimeline.associateBy { it.sceneNumber }
+        var estSec = 0L
+        var lastChapter = ""
+        project.scenes.forEach { sc ->
+            val cleanChap = sc.chapter.replace(Regex("^\\d+:\\d+\\s*"), "").trim()
+            val sec = timingByScene[sc.sceneNumber]?.startMs?.div(1000L) ?: estSec
+            if (cleanChap.isNotBlank() && !cleanChap.equals(lastChapter, true)) {
+                val ts = if (out.isEmpty()) 0L else sec
+                out.add("${formatChapterSec(ts)} $cleanChap")
+                lastChapter = cleanChap
+            }
+            val words = sc.narration.split(Regex("\\s+")).count { it.isNotBlank() }
+            estSec += ((words / 2.6).toLong()).coerceAtLeast(4L)
+        }
+        return out.take(14)
+    }
+
+    private fun formatChapterSec(sec: Long): String {
+        val m = sec / 60L
+        val s = sec % 60L
+        return String.format(Locale.US, "%d:%02d", m, s)
+    }
+
+    fun buildChannelAnalystPrompt(
+        brandName: String,
+        snapshot: ChannelSnapshot?,
+        manualCtr: String,
+        manualAvd: String,
+        manualDropoff: String,
+        topTrends: List<TrendSignal>,
+        topBreakouts: List<OutlierTopic>
+    ): String {
+        val chanBlock = if (snapshot != null && snapshot.handleOrUrl.isNotBlank()) {
+            val vidLines = snapshot.recentVideos.take(8).joinToString("\n") { v ->
+                "- \"${v.title}\" | ${formatCompact(v.views)} views | ${v.durationSec / 60}m ${v.durationSec % 60}s | ${v.publishedLabel}"
+            }
+            """
+LIVE CHANNEL SNAPSHOT ($brandName • ${snapshot.handleOrUrl}):
+- Subscribers: ${formatCompact(snapshot.subscribers)} | Total Uploads: ${snapshot.videoCount} | Joined: ${snapshot.joinedDate.ifBlank { "Recent" }}
+- Recent Uploads:
+${vidLines.ifBlank { "(No public videos uploaded yet)" }}
+            """.trimIndent()
+        } else {
+            "CHANNEL STATUS: Pre-launch ($brandName is brand new — 0 uploads so far). Design the optimal 3-video launch sequence to trigger YouTube's seed cohort expansion."
+        }
+
+        val studioBlock = buildString {
+            if (manualCtr.isNotBlank()) appendLine("- Latest Video CTR: $manualCtr")
+            if (manualAvd.isNotBlank()) appendLine("- Average View Duration: $manualAvd")
+            if (manualDropoff.isNotBlank()) appendLine("- Main Retention Drop-Off / Notes: $manualDropoff")
+        }.ifBlank { "- Private YouTube Studio metrics not entered yet." }
+
+        val trendLines = topTrends.take(4).joinToString("\n") { "- ${it.suggestedTitle} (${it.source} • ${it.peakWindow})" }
+        val breakoutLines = topBreakouts.take(4).joinToString("\n") { "- \"${it.title}\" (${it.outlierScore}x on ${formatCompact(it.subscribers)} subs)" }
+
+        return """
+You are the Chief Growth Strategist & Algorithm Analyst for "$brandName" (Hybrid Mode 2+1 3D Channel).
+
+$chanBlock
+
+PRIVATE YOUTUBE STUDIO METRICS (USER-REPORTED):
+$studioBlock
+
+RISING UPCOMING TRENDS:
+${trendLines.ifBlank { "- None cached yet" }}
+
+SMALL-CHANNEL BREAKOUT COMPETITORS:
+${breakoutLines.ifBlank { "- None cached yet" }}
+
+GIVE ME AN EXACT, ZERO-FLUFF ACTION PLAN (NO GENERIC YOUTUBER ADVICE):
+1. DIAGNOSIS: Identify what is holding CTR or retention back (or for a brand-new channel, exact first-10-days launch rules).
+2. RESCUE FIX (if videos exist): Give 2 sharper replacement titles + 2–5 word thumbnail texts for the weakest video.
+3. NEXT 3 EXACT VIDEOS TO MAKE: For each video provide:
+   - Exact zero-jargon Title
+   - Optimal Runtime (9–11m Two-Worlds Swap vs 12–16m Physics Epic) and WHY
+   - 2–5 word Thumbnail Text + single 3D frame
+   - Recurring emotional mascot + 20-second 1-Rule Bet opening
+4. POSTING CADENCE & BINGE LINK: Exact end-screen bridge connecting Video 1 -> Video 2 -> Video 3.
+        """.trimIndent()
+    }
+
+    private fun extractStringListSafe(arr: JSONArray?): List<String> {
+        if (arr == null) return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val obj = arr.optJSONObject(i)
+            val txt = if (obj != null) {
+                val vals = mutableListOf<String>()
+                val keys = obj.keys()
+                while (keys.hasNext()) {
+                    val v = obj.optString(keys.next(), "").trim()
+                    if (v.isNotBlank()) vals.add(v)
+                }
+                vals.joinToString(" — ")
+            } else {
+                arr.optString(i, "").trim()
+            }
+            txt.takeIf { it.isNotBlank() }
+        }
+    }
+
     fun parseStage1Response(
         rawText: String,
         niche: String,
         sourceOutlierTitle: String,
-        voiceId: String
+        voiceId: String,
+        visualMode: String,
+        targetMinutes: Int
     ): Result<VellaProject> = runCatching {
         val root = parseJsonLenient(rawText)
             ?: throw IllegalArgumentException("Could not find valid JSON in pasted text. Copy Gemini Pro's full JSON block.")
@@ -192,11 +399,12 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
 
         val thumbText = root.optString("thumbnailText", "").trim().ifBlank { title.take(24).uppercase(Locale.US) }
         val thumbConcept = root.optString("thumbnailConcept", "").trim()
+        val mascot = root.optString("mascotAnchor", "").trim()
+        val commentPrompt = root.optString("commentWarPrompt", "").trim()
+        val hookSummary = root.optString("hookSummary", "").trim()
 
-        val hooksArr = root.optJSONArray("hooks") ?: JSONArray()
-        val hooks = (0 until hooksArr.length()).mapNotNull { i ->
-            hooksArr.optString(i, "").trim().takeIf { it.isNotBlank() }
-        }
+        val hooks = extractStringListSafe(root.optJSONArray("hooks"))
+        val sources = extractStringListSafe(root.optJSONArray("sources"))
 
         val scenesArr = root.optJSONArray("scenes") ?: throw IllegalArgumentException("Missing 'scenes' array in JSON.")
         if (scenesArr.length() == 0) throw IllegalArgumentException("'scenes' array is empty.")
@@ -205,10 +413,9 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
             val s = scenesArr.optJSONObject(idx) ?: return@mapNotNull null
             val nar = s.optString("narration", "").trim()
             if (nar.isBlank()) return@mapNotNull null
-            val aArr = s.optJSONArray("assetsNeeded") ?: JSONArray()
-            val assets = (0 until aArr.length()).mapNotNull { j ->
-                aArr.optString(j, "").trim().takeIf { it.isNotBlank() }
-            }
+            val assets = extractStringListSafe(s.optJSONArray("assetsNeeded"))
+            val spk = s.optString("speaker", "narrator").lowercase(Locale.US).trim()
+                .let { if (it == "character") "character" else "narrator" }
             ScriptScene(
                 sceneNumber = s.optInt("sceneNumber", idx + 1),
                 chapter = s.optString("chapter", "Scene ${idx + 1}").trim(),
@@ -218,7 +425,11 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
                 cameraMove = s.optString("cameraMove", "slow push-in").trim(),
                 sfxCue = s.optString("sfxCue", "ambient_hum").trim(),
                 assetsNeeded = assets,
-                pauseAfterMs = s.optInt("pauseAfterMs", 350).coerceIn(100, 2000)
+                pauseAfterMs = s.optInt("pauseAfterMs", 350).coerceIn(100, 2000),
+                speaker = spk,
+                hudCounter = s.optString("hudCounter", "").trim(),
+                thoughtBubble = s.optString("thoughtBubble", "").trim(),
+                popCaption = s.optString("popCaption", "").trim()
             )
         }
         if (scenes.isEmpty()) throw IllegalArgumentException("No valid scenes with narration found.")
@@ -236,7 +447,13 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
             selectedHookIndex = 0,
             scenes = scenes,
             voiceId = voiceId,
-            rawScriptJson = exportProjectScriptJson(title, thumbText, thumbConcept, voiceId, 1.0f, scenes)
+            rawScriptJson = exportProjectScriptJson(title, thumbText, thumbConcept, voiceId, 1.0f, visualMode, scenes),
+            visualMode = visualMode,
+            targetMinutes = targetMinutes,
+            mascotAnchor = mascot,
+            commentWarPrompt = commentPrompt,
+            sources = sources,
+            hookSummary = hookSummary
         )
     }
 
@@ -246,6 +463,7 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
         thumbnailConcept: String,
         voiceId: String,
         voiceSpeed: Float,
+        visualMode: String = "hybrid_m2_m1",
         scenes: List<ScriptScene>
     ): String {
         val arr = JSONArray()
@@ -255,10 +473,14 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
                     .put("sceneNumber", s.sceneNumber)
                     .put("chapter", s.chapter)
                     .put("escalationLevel", s.escalationLevel)
+                    .put("speaker", s.speaker)
                     .put("narration", s.narration)
                     .put("visualSummary", s.visualSummary)
                     .put("cameraMove", s.cameraMove)
                     .put("sfxCue", s.sfxCue)
+                    .put("hudCounter", s.hudCounter)
+                    .put("thoughtBubble", s.thoughtBubble)
+                    .put("popCaption", s.popCaption)
                     .put("assetsNeeded", JSONArray(s.assetsNeeded))
                     .put("pauseAfterMs", s.pauseAfterMs)
             )
@@ -269,6 +491,7 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON (no text outside the JSON):
             .put("thumbnailConcept", thumbnailConcept)
             .put("voiceId", voiceId)
             .put("voiceSpeed", voiceSpeed.toDouble())
+            .put("visualMode", visualMode)
             .put("scenes", arr)
             .toString(2)
     }

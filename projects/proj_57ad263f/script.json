@@ -1,0 +1,818 @@
+{
+  "title": "What If You Got Twice as Hot Every Minute?",
+  "thumbnailText": "2X HOTTER EVERY MINUTE",
+  "thumbnailConcept": "Single dramatic Mode-2 backlit 3D impact frame: a glowing white-hot human silhouette striding through a melting asphalt street as cars slump into glowing orange puddles and a tiny yellow steam cloud bursts from a fire hydrant, with a dark smoky blue-black empty sky in the upper-right corner cleanly framed for ultra-bold white uppercase text.",
+  "voiceId": "am_michael",
+  "voiceSpeed": 1,
+  "visualMode": "hybrid_m2_m1",
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "You wrap your fingers around your morning coffee mug, and the ceramic violently erupts into boiling foam while your knuckles glow a faint cherry red. Here is the one unbreakable rule: every sixty seconds, your body temperature doubles, and you cannot burn, faint, or cool down. So take a bet right now. How many minutes until your street melts, and how long until Earth itself is gone?",
+      "visualSummary": "Mode-2 backlit kitchen at dawn, golden rim light cutting through thick curling steam as a coffee mug shatters in slow motion in the character's glowing fingertips, embers drifting across warm mist.",
+      "cameraMove": "rapid whip-zoom into slow push-in on glowing hand",
+      "sfxCue": "ceramic_shatter_bass_boom",
+      "hudCounter": "MINUTE 1 • 74°C",
+      "thoughtBubble": "Wait... did I just boil my coffee?",
+      "popCaption": "ONE RULE",
+      "assetsNeeded": [
+        "kitchen_counter",
+        "ceramic_mug",
+        "human_character",
+        "steam_particles"
+      ],
+      "pauseAfterMs": 380
+    },
+    {
+      "sceneNumber": 2,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "Just sixty seconds ago, you woke up at a perfectly normal thirty-seven degrees Celsius. Right beside your toaster sits Pip, a tiny solid tungsten desk cube you bought as a joke and decorated with two cheap plastic googly eyes. Now at seventy-four degrees, your cotton shirt already exhales thin ribbons of mist, and the cold kitchen window fogs solid white the second you walk past it.",
+      "visualSummary": "Atmospheric diorama shot of sunlit kitchen counter with soft rim light highlighting Pip, a small dark metallic cube with crooked googly eyes beside a toaster, while the character's steaming silhouette passes the fogging glass window.",
+      "cameraMove": "smooth lateral dolly from Pip to frosted window",
+      "sfxCue": "soft_steam_hiss_clock_tick",
+      "hudCounter": "MINUTE 1 • 74°C",
+      "thoughtBubble": "",
+      "popCaption": "MEET PIP",
+      "assetsNeeded": [
+        "tungsten_cube_pip",
+        "toaster",
+        "foggy_window",
+        "human_character"
+      ],
+      "pauseAfterMs": 300
+    },
+    {
+      "sceneNumber": 3,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "Minute two hits, and your temperature jumps to one hundred forty-eight degrees Celsius—well past the boiling point of water. Every single drop of sweat flashes straight into angry white steam before it can even dampen your collar. Underneath your wool socks, the vinyl kitchen tiles soften like warm chewing gum, leaving dark, smoking footprints across the floor while Pip's plastic googly eyes begin to droop.",
+      "visualSummary": "Low-angle Mode-2 shot of smoking footprints pressed into softening kitchen tile, warm backlit steam jets flaring off the character's shoulders, close inset detail of Pip's tiny plastic eyes sagging downward.",
+      "cameraMove": "low-angle tracking tilt up from footprints to counter",
+      "sfxCue": "sizzle_pop_steam_vent",
+      "hudCounter": "MINUTE 2 • 148°C",
+      "thoughtBubble": "",
+      "popCaption": "BOILING POINT",
+      "assetsNeeded": [
+        "kitchen_floor",
+        "tungsten_cube_pip",
+        "melting_vinyl",
+        "human_character"
+      ],
+      "pauseAfterMs": 280
+    },
+    {
+      "sceneNumber": 4,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "character",
+      "narration": "Hold on, Pip's eyes just slid right off his face—and why are my shoelaces hissing at me?",
+      "visualSummary": "Tight comic-framed over-the-shoulder shot of the character staring down in disbelief at two melted plastic puddles beside Pip as wisps of smoke curl off their sneakers.",
+      "cameraMove": "snappy handheld push-in",
+      "sfxCue": "comical_sizzle_whoosh",
+      "hudCounter": "MINUTE 2 • 148°C",
+      "thoughtBubble": "Not the good sneakers!",
+      "popCaption": "EYES GONE",
+      "assetsNeeded": [
+        "tungsten_cube_pip",
+        "smoking_sneakers",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 5,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "Minute three arrives at two hundred ninety-six degrees Celsius, and your house crosses the autoignition threshold. Ordinary paper bursts into flame around two hundred thirty-three degrees without a single spark. Your morning mail, cereal box, and linen curtains erupt into orange fire just from standing near you. You snatch cool little Pip off the counter—burning straight through your hoodie pocket—and kick open the front door.",
+      "visualSummary": "Dramatic backlit silhouette of the character kicking open the front door into cool blue morning mist as curtains and scattered envelopes burst into golden flames behind them, sparks swirling in slow motion.",
+      "cameraMove": "wide crane pullback through bursting doorway",
+      "sfxCue": "ignition_whoosh_door_slam",
+      "hudCounter": "MINUTE 3 • 296°C",
+      "thoughtBubble": "",
+      "popCaption": "FLASH FIRE",
+      "assetsNeeded": [
+        "burning_kitchen",
+        "front_door",
+        "tungsten_cube_pip",
+        "human_character"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 6,
+      "chapter": "The Melting Street",
+      "escalationLevel": "Level 2 - Street",
+      "speaker": "narrator",
+      "narration": "Minute four doubles you to five hundred ninety-two degrees Celsius, and for the first time, your skin begins glowing a faint, eerie dull red in the morning mist. Every step down your driveway melts the asphalt into bubbling black tar that clings to your heels. You drop Pip onto the pavement, and the stubborn tungsten cube doesn't even flinch while your aluminum mailbox sags like warm candle wax.",
+      "visualSummary": "Moody suburban street in blue dawn fog, character glowing deep ember-red casting warm orange bounce light onto bubbling black driveway tar, tiny metal Pip gleaming unharmed beside a drooping mailbox.",
+      "cameraMove": "slow orbital pan around glowing character",
+      "sfxCue": "tar_bubble_low_drone",
+      "hudCounter": "MINUTE 4 • 592°C",
+      "thoughtBubble": "",
+      "popCaption": "TAR SOUP",
+      "assetsNeeded": [
+        "suburban_street",
+        "melting_asphalt",
+        "drooping_mailbox",
+        "tungsten_cube_pip"
+      ],
+      "pauseAfterMs": 320
+    },
+    {
+      "sceneNumber": 7,
+      "chapter": "The Melting Street",
+      "escalationLevel": "Level 2 - Street",
+      "speaker": "narrator",
+      "narration": "At Minute five, you slam past one thousand one hundred eighty-four degrees Celsius. You have just crossed into volcanic lava territory. Aluminum melts completely at six hundred sixty degrees, so parked car hoods along the curb slump inward while rubber tires pop like gunshots from superheated air. Your body now blazes bright tangerine-orange, carving razor-sharp shadows down the entire neighborhood block as windows crack open.",
+      "visualSummary": "Cinematic wide Mode-2 street scene: glowing orange human figure walking down the center line while parked cars slump and emit curling embers, heat shimmer warping the distant storefronts.",
+      "cameraMove": "low-angle forward dolly through heat haze",
+      "sfxCue": "tire_pop_glass_crack_rumble",
+      "hudCounter": "MINUTE 5 • 1,184°C",
+      "thoughtBubble": "",
+      "popCaption": "LAVA HEAT",
+      "assetsNeeded": [
+        "city_street",
+        "melting_cars",
+        "heat_shimmer",
+        "human_character"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 8,
+      "chapter": "The Melting Street",
+      "escalationLevel": "Level 2 - Street",
+      "speaker": "character",
+      "narration": "Okay, definitely skipping the city bus today—it literally just folded in half like a warm taco.",
+      "visualSummary": "Mid-shot of the glowing orange character gesturing awkwardly toward a yellow city bus whose roof and frame are drooping dramatically into glowing puddles of molten aluminum and glass.",
+      "cameraMove": "quick whip-pan from character to sagging bus",
+      "sfxCue": "metal_groan_creak",
+      "hudCounter": "MINUTE 5 • 1,184°C",
+      "thoughtBubble": "I'm walking, I guess.",
+      "popCaption": "BUS MELTED",
+      "assetsNeeded": [
+        "city_bus",
+        "melting_street",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 9,
+      "chapter": "The Melting Street",
+      "escalationLevel": "Level 2 - Street",
+      "speaker": "narrator",
+      "narration": "Minute six pushes you to two thousand three hundred sixty-eight degrees Celsius—far hotter than the melting point of iron and structural steel. A nearby fire hydrant bursts under the heat and blasts a torrent of water straight at you, yet not a single drop touches your skin. Thanks to an extreme Leidenfrost effect, the water flashes instantly into a screaming wall of white vapor and bounces harmlessly away.",
+      "visualSummary": "High-contrast backlit diorama frame: bright yellow-white glowing character standing inside a violent halo of exploding steam as a ruptured hydrant's water arc vaporizes inches from their chest.",
+      "cameraMove": "slow-motion crane arc through billowing steam",
+      "sfxCue": "hydrant_blast_steam_scream",
+      "hudCounter": "MINUTE 6 • 2,368°C",
+      "thoughtBubble": "",
+      "popCaption": "WATER FLEES",
+      "assetsNeeded": [
+        "fire_hydrant",
+        "steam_explosion",
+        "melting_steel",
+        "human_character"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 10,
+      "chapter": "The Melting Street",
+      "escalationLevel": "Level 2 - City",
+      "speaker": "narrator",
+      "narration": "Here is the terrifying twist that breaks most people's intuition. Under the Stefan-Boltzmann law, doubling your absolute temperature does not just double the heat pouring off your body—it multiplies your radiated power by sixteen times. Every single minute now turns you into a furnace sixteen times more destructive than the minute before, turning downtown glass towers into roaring updrafts of swirling sparks and molten concrete.",
+      "visualSummary": "Elevated architectural diorama view of downtown intersections glowing fiercely orange around the tiny white-hot figure at center, swirling ember tornadoes rising past darkening glass skyscrapers.",
+      "cameraMove": "high-angle bird's-eye zoom-out",
+      "sfxCue": "deep_bass_riser_wind_roar",
+      "hudCounter": "MINUTE 6 • 16X POWER",
+      "thoughtBubble": "",
+      "popCaption": "16X EVERY MINUTE",
+      "assetsNeeded": [
+        "downtown_skyscrapers",
+        "ember_vortex",
+        "glowing_intersection"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 11,
+      "chapter": "The Melting Street",
+      "escalationLevel": "Level 2 - City",
+      "speaker": "narrator",
+      "narration": "Minute seven brings four thousand seven hundred thirty-six degrees Celsius, and with it, a quiet heartbreak. You have been nudging little Pip down the glowing street ahead of your boots because tungsten refuses to melt until three thousand four hundred twenty-two degrees—tougher than any other pure metal on Earth. Now even Pip glows blinding white, softens into a liquid bead, and evaporates into a shimmering golden mist trailing behind your shoulders.",
+      "visualSummary": "Intimate slow-motion macro shot of the tiny tungsten cube Pip glowing incandescent white on glowing melted pavement before dissolving into a graceful golden trail of luminous vapor orbiting the character's heels.",
+      "cameraMove": "macro push-in pulling smoothly up into trailing mist",
+      "sfxCue": "crystalline_chime_vapor_hiss",
+      "hudCounter": "MINUTE 7 • 4,736°C",
+      "thoughtBubble": "",
+      "popCaption": "NOTHING STAYS SOLID",
+      "assetsNeeded": [
+        "tungsten_cube_pip",
+        "golden_vapor_trail",
+        "molten_avenue",
+        "human_character"
+      ],
+      "pauseAfterMs": 420
+    },
+    {
+      "sceneNumber": 12,
+      "chapter": "The Melting Street",
+      "escalationLevel": "Level 2 - City",
+      "speaker": "character",
+      "narration": "Wait, even tungsten Pip just turned into sparkles? Alright, I need the ocean right now.",
+      "visualSummary": "Blindingly white-hot character squinting back at the faint golden halo of Pip's vapor before turning sharply toward the distant coastal skyline.",
+      "cameraMove": "whip-pan toward distant ocean horizon",
+      "sfxCue": "sharp_wind_whoosh",
+      "hudCounter": "MINUTE 7 • 4,736°C",
+      "thoughtBubble": "Ocean fixes everything, right?",
+      "popCaption": "HEAD FOR WATER",
+      "assetsNeeded": [
+        "coastal_avenue",
+        "golden_vapor_trail",
+        "human_character"
+      ],
+      "pauseAfterMs": 280
+    },
+    {
+      "sceneNumber": 13,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - Coast",
+      "speaker": "narrator",
+      "narration": "Minute eight explodes past nine thousand four hundred seventy-two degrees Celsius, and you are now nearly twice as hot as the visible surface of the Sun. Your glow shifts from blinding white to fierce electric blue. As you sprint down the coastal boardwalk, every wooden plank vanishes into ash beneath your stride, and commuters five miles inland shield their eyes because a second noon just ignited at street level.",
+      "visualSummary": "Wide coastal Mode-2 vista: intense blue-white starburst figure sprinting down a disintegrating pier, casting stark midday shadows across a darkened city skyline miles away as seagulls scatter.",
+      "cameraMove": "sweeping aerial tracking shot along pier",
+      "sfxCue": "electric_hum_distant_thunder",
+      "hudCounter": "MINUTE 8 • 9,472°C",
+      "thoughtBubble": "",
+      "popCaption": "HOTTER THAN SUN SURFACE",
+      "assetsNeeded": [
+        "wooden_pier",
+        "coastal_skyline",
+        "blue_white_glow",
+        "human_character"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 14,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - Ocean",
+      "speaker": "narrator",
+      "narration": "You take a desperate running leap off the end of the pier and plunge straight into the freezing Atlantic, betting an entire ocean can finally put you out. Huge mistake. The instant your body hits the waves, millions of gallons of seawater flash-boil in a fraction of a second, detonating across the harbor like a massive underwater volcano and tossing fishing boats half a mile down the coast.",
+      "visualSummary": "Massive backlit 3D water explosion: a blinding blue flash underwater blasts a towering white dome of boiling foam and mist into the sky, backlit silhouettes of buoys and waves flying outward.",
+      "cameraMove": "dramatic slow-motion pull-back from impact crater",
+      "sfxCue": "massive_hydro_explosion_bass_drop",
+      "hudCounter": "MINUTE 8 • 9,472°C",
+      "thoughtBubble": "",
+      "popCaption": "OCEAN EXPLOSION",
+      "assetsNeeded": [
+        "atlantic_ocean",
+        "steam_mushroom_cloud",
+        "pier_debris"
+      ],
+      "pauseAfterMs": 400
+    },
+    {
+      "sceneNumber": 15,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - Ocean",
+      "speaker": "narrator",
+      "narration": "Minute nine hits eighteen thousand nine hundred forty-four degrees Celsius. You sink calmly onto the muddy seafloor inside a roaring, twenty-foot bubble of glowing blue plasma because the ocean cannot physically touch you anymore. Directly overhead, a colossal mushroom cloud of scalding steam punches ten miles straight into the stratosphere, spinning up a fierce localized hurricane fueled purely by the heat of one stubborn human.",
+      "visualSummary": "Split-level diorama cut: underwater glowing blue plasma sphere resting on cracked seafloor mud while above the boiling waves a swirling white supercell storm climbs into the dark upper atmosphere.",
+      "cameraMove": "vertical crane rise from seafloor through storm cloud",
+      "sfxCue": "deep_underwater_roar_storm_wind",
+      "hudCounter": "MINUTE 9 • 18,944°C",
+      "thoughtBubble": "",
+      "popCaption": "STEAM HURRICANE",
+      "assetsNeeded": [
+        "seafloor_bubble",
+        "plasma_sphere",
+        "supercell_hurricane"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 16,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - Ocean",
+      "speaker": "character",
+      "narration": "Well, that definitely did not cool me off—I think I just invented a boil-nado.",
+      "visualSummary": "Inside the glowing spherical underwater plasma pocket, the character looks straight up through churning walls of illuminated boiling water spinning like a vortex overhead.",
+      "cameraMove": "low-angle upward tilt inside plasma bubble",
+      "sfxCue": "bubbling_vortex_whoosh",
+      "hudCounter": "MINUTE 9 • 18,944°C",
+      "thoughtBubble": "Worst swim ever.",
+      "popCaption": "BOIL-NADO",
+      "assetsNeeded": [
+        "plasma_bubble",
+        "churning_water_wall",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 17,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - Coast",
+      "speaker": "narrator",
+      "narration": "At Minute ten, you climb back onto the scorched seabed at thirty-seven thousand eight hundred eighty-eight degrees Celsius—hotter than a bolt of lightning. Unlike lightning, though, you do not blink out after a split second. Oxygen and nitrogen slamming into your aura rip apart into shrieking ultraviolet plasma, unleashing an endless, rolling sonic boom of thunder that snaps pine trees flat fifty miles inland.",
+      "visualSummary": "Scorched dry seabed glowing with crackling purple-blue plasma arcs radiating off the walking silhouette, concentric dust shockwaves ripping across distant dark coastal forests.",
+      "cameraMove": "wide telephoto tracking shot with subtle camera shake",
+      "sfxCue": "continuous_thunder_crack_plasma_hum",
+      "hudCounter": "MINUTE 10 • 37,888°C",
+      "thoughtBubble": "",
+      "popCaption": "PERMANENT LIGHTNING",
+      "assetsNeeded": [
+        "dry_seabed",
+        "plasma_arcs",
+        "bending_forest",
+        "human_character"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 18,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - National",
+      "speaker": "narrator",
+      "narration": "Minute eleven rockets to seventy-five thousand seven hundred seventy-six degrees Celsius. Remember that sixteen-times energy rule? By now, the raw power pouring from your skin dwarfs the entire electrical grid of humanity combined. Miles of wet beach sand fuse instantly into shimmering sheets of cracked green glass, while weather satellites high in orbit flag a blinding pinpoint flare burning straight through the cloud deck.",
+      "visualSummary": "Transition from glass-fused beach glowing beneath neon-blue light up to an orbital satellite view showing an intensely bright blue-white star shining cleanly through swirling white coastal clouds.",
+      "cameraMove": "continuous orbital pull-up into low Earth orbit",
+      "sfxCue": "satellite_ping_sub_bass_swell",
+      "hudCounter": "MINUTE 11 • 75,776°C",
+      "thoughtBubble": "",
+      "popCaption": "VISIBLE FROM ORBIT",
+      "assetsNeeded": [
+        "glass_beach",
+        "weather_satellite",
+        "earth_cloud_layer"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 19,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - National",
+      "speaker": "narrator",
+      "narration": "Minute twelve hits one hundred fifty-one thousand five hundred fifty-two degrees Celsius, and your peak light leaves the visible spectrum entirely, pouring fiercely into extreme ultraviolet and soft X-rays. You no longer need to walk near anything to destroy it. Pure line-of-sight light strips paint, asphalt, forests, and concrete walls down to glowing clouds of ionized dust all the way to the distant horizon.",
+      "visualSummary": "Surreal Mode-2 landscape washed in eerie ultraviolet haze: distant brick silhouettes and highway signs dissolve silently into glowing golden-violet dust ribbons blowing backward from the blinding central figure.",
+      "cameraMove": "slow panoramic sweep across vaporizing horizon",
+      "sfxCue": "eerie_radiation_hum_wind_strip",
+      "hudCounter": "MINUTE 12 • 151,552°C",
+      "thoughtBubble": "",
+      "popCaption": "X-RAY HORIZON",
+      "assetsNeeded": [
+        "vaporizing_buildings",
+        "ultraviolet_haze",
+        "dust_ribbons"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 20,
+      "chapter": "Boiling the Sea",
+      "escalationLevel": "Level 3 - National",
+      "speaker": "character",
+      "narration": "Weird part is, I'm still technically wearing my socks—well, glowing sock plasma.",
+      "visualSummary": "Quick stylized close-up of the blinding silhouette's glowing violet-white ankles leaving swirling plasma trails across the vitrified glassy ground.",
+      "cameraMove": "tight low-angle tilt",
+      "sfxCue": "plasma_crackle_spark",
+      "hudCounter": "MINUTE 12 • 151,552°C",
+      "thoughtBubble": "Fashion icon of the apocalypse.",
+      "popCaption": "SOCK PLASMA",
+      "assetsNeeded": [
+        "plasma_trails",
+        "glass_ground",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 21,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Continental",
+      "speaker": "narrator",
+      "narration": "Skip ahead two minutes to Minute fourteen, and you cross six hundred six thousand degrees Celsius. You are no longer standing on a coastline; you stand at the bottom of a miles-wide molten crater as solid bedrock beneath your boots vaporizes into glowing orange gas and blasts skyward. A permanent supersonic wind of incandescent air screams outward from your body in every direction across the continent.",
+      "visualSummary": "Epic wide Mode-2 crater view: glowing canyon walls of liquefied granite ringing the tiny blinding white center, concentric supersonic shock rings blasting incandescent clouds outward.",
+      "cameraMove": "sweeping helicopter crane pull-out over crater rim",
+      "sfxCue": "supersonic_jet_roar_earth_rumble",
+      "hudCounter": "MINUTE 14 • 606,208°C",
+      "thoughtBubble": "",
+      "popCaption": "MOLTEN CRATER",
+      "assetsNeeded": [
+        "molten_crater",
+        "supersonic_shockwave",
+        "incandescent_clouds"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 22,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Continental",
+      "speaker": "narrator",
+      "narration": "Minute fifteen breaks the one-million-degree barrier—one point two million degrees Celsius, hotter than the Sun's outer corona. The shockwave of expanding atmosphere races completely around the planet, rattling barometers and windows on the exact opposite side of Earth. Across the entire eastern seaboard, the ocean boils downward in massive white curtains while the daytime sky mutates into a bruised, electric violet.",
+      "visualSummary": "Global atmospheric view from high altitude: a glowing pressure wave ring racing across continents while the entire ocean margin erupts in towering white steam walls beneath an electric violet sky.",
+      "cameraMove": "high-altitude orbital sweep tracking global shockwave",
+      "sfxCue": "global_pressure_boom_deep_hum",
+      "hudCounter": "MINUTE 15 • 1.21M°C",
+      "thoughtBubble": "",
+      "popCaption": "ONE MILLION DEGREES",
+      "assetsNeeded": [
+        "earth_hemisphere",
+        "global_shockwave_ring",
+        "violet_atmosphere"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 23,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Planetary",
+      "speaker": "narrator",
+      "narration": "By Minute seventeen, you surge to nearly five million degrees Celsius. At this extreme intensity, something bizarre happens to light itself: the sheer photon pressure blasting off your skin pushes back like an invisible rocket engine. Earth's rigid crust fractures miles below your feet as tectonic plates groan under concentrated thermal force no volcano in four and a half billion years has ever unleashed.",
+      "visualSummary": "Cross-section 3D geological diorama showing glowing white light beams pressing violently downward into cracking tectonic rock layers as glowing magma veins burst upward through fissures.",
+      "cameraMove": "dramatic vertical plunge along cracking crust",
+      "sfxCue": "tectonic_crack_sub_bass_grind",
+      "hudCounter": "MINUTE 17 • 4.85M°C",
+      "thoughtBubble": "",
+      "popCaption": "CRUST CRACKING",
+      "assetsNeeded": [
+        "tectonic_cross_section",
+        "magma_fissures",
+        "photon_beams"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 24,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Planetary",
+      "speaker": "character",
+      "narration": "Wait a second, did the ground just bounce? I'm literally floating on my own light!",
+      "visualSummary": "Stylized backlit view of the blindingly bright silhouette hovering two feet above swirling molten rock, pushed gently upward by radiant shimmering shockwaves.",
+      "cameraMove": "buoyant floating orbital pan",
+      "sfxCue": "resonant_energy_lift",
+      "hudCounter": "MINUTE 17 • 4.85M°C",
+      "thoughtBubble": "Worst superpower unlocked.",
+      "popCaption": "LIGHT THRUST",
+      "assetsNeeded": [
+        "molten_bedrock",
+        "radiant_shockwaves",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 25,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Planetary",
+      "speaker": "narrator",
+      "narration": "Minute nineteen crosses nineteen point four million degrees Celsius—officially beating the fifteen-million-degree core of our Sun. Hydrogen nuclei ripped from boiling ocean vapor slam together inside the crushing heat around your shoulders and ignite into spontaneous nuclear fusion. You are no longer just a hot object sitting on a planet. You have become a human-sized star standing on a fragile pebble.",
+      "visualSummary": "Cinematic cosmic-scale close-up of dazzling golden-white fusion flares blooming around the tiny central silhouette, juxtaposed in a quick visual flash against a glowing diagram of the Sun's core.",
+      "cameraMove": "slow dramatic push-in through swirling plasma flares",
+      "sfxCue": "stellar_ignition_choir_bass",
+      "hudCounter": "MINUTE 19 • 19.4M°C",
+      "thoughtBubble": "",
+      "popCaption": "HOTTER THAN SUN CORE",
+      "assetsNeeded": [
+        "fusion_flares",
+        "sun_core_reference",
+        "human_character"
+      ],
+      "pauseAfterMs": 400
+    },
+    {
+      "sceneNumber": 26,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Planetary",
+      "speaker": "narrator",
+      "narration": "Minute twenty-one pushes past seventy-seven million degrees Celsius, and Earth's atmosphere gives up completely. Stripped off the planet in sweeping blue-white ribbons like the tail of a giant comet, the sky disappears into pitch-black space—though you wouldn't notice a single star through your own blinding glare. Beneath your hovering boots, the entire continent has melted into a churning white-hot ocean of magma.",
+      "visualSummary": "Stunning Mode-2 space shot of Earth with its glowing blue atmosphere peeling back into space like a comet tail while an entire glowing hemisphere turns incandescent orange and white.",
+      "cameraMove": "wide orbital sweep behind peeling atmosphere",
+      "sfxCue": "cosmic_wind_strip_deep_drone",
+      "hudCounter": "MINUTE 21 • 77.6M°C",
+      "thoughtBubble": "",
+      "popCaption": "NO MORE SKY",
+      "assetsNeeded": [
+        "earth_globe",
+        "atmospheric_comet_tail",
+        "magma_hemisphere"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 27,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Planetary",
+      "speaker": "narrator",
+      "narration": "At Minute twenty-three, you cross three hundred ten million degrees Celsius—hot enough to smash helium atoms into carbon, the exact nuclear engine burning deep inside dying red giant stars. Every last drop of Earth's remaining oceans boils away into an expanding spherical halo of glowing gas, making our home world look like a tiny, glistening planetary nebula from the dusty red hills of Mars.",
+      "visualSummary": "Atmospheric distant view from red Martian boulders looking up at the dark sky where Earth shines like a dazzling miniature neon-blue nebula ring.",
+      "cameraMove": "slow crane tilt from Mars rocks up to glowing Earth",
+      "sfxCue": "ethereal_space_hum_chime",
+      "hudCounter": "MINUTE 23 • 310M°C",
+      "thoughtBubble": "",
+      "popCaption": "EARTH NEBULA",
+      "assetsNeeded": [
+        "mars_surface",
+        "glowing_earth_nebula",
+        "starfield"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 28,
+      "chapter": "The Second Sun on Earth",
+      "escalationLevel": "Level 4 - Planetary",
+      "speaker": "character",
+      "narration": "Okay, officially sorry to everyone on Earth—especially my landlord, who is definitely keeping my security deposit.",
+      "visualSummary": "Tiny serene glowing human silhouette floating calmly above a swirling golden-orange sea of vaporized crust, tiny comic thought bubble contrasting the cosmic scale.",
+      "cameraMove": "gentle push-in through drifting glowing dust",
+      "sfxCue": "soft_cosmic_whoosh",
+      "hudCounter": "MINUTE 23 • 310M°C",
+      "thoughtBubble": "There goes $1,500.",
+      "popCaption": "NO DEPOSIT",
+      "assetsNeeded": [
+        "vaporized_crust",
+        "glowing_dust",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 29,
+      "chapter": "Breaking the Solar System",
+      "escalationLevel": "Level 5 - Solar System",
+      "speaker": "narrator",
+      "narration": "Minute twenty-five crosses one point two four billion degrees Celsius, and Earth finally loses the war. Gravity can no longer hold the superheated rock together against your relentless outward blast of energy. Like a glowing glass marble struck by a sledgehammer, the molten planet unravels into a spinning cloud of vaporized iron and silicate, leaving you floating alone in space inside a blazing halo.",
+      "visualSummary": "Cinematic wide space shot: Earth fracturing into sweeping glowing arcs of vaporized golden rock and iron mist spiraling gracefully outward from the blinding pinpoint at center.",
+      "cameraMove": "majestic slow-motion pull-back through debris ring",
+      "sfxCue": "planetary_shatter_deep_sub_boom",
+      "hudCounter": "MINUTE 25 • 1.24B°C",
+      "thoughtBubble": "",
+      "popCaption": "EARTH GONE",
+      "assetsNeeded": [
+        "shattering_earth",
+        "vaporized_rock_ring",
+        "starfield"
+      ],
+      "pauseAfterMs": 420
+    },
+    {
+      "sceneNumber": 30,
+      "chapter": "Breaking the Solar System",
+      "escalationLevel": "Level 5 - Solar System",
+      "speaker": "narrator",
+      "narration": "Minute twenty-seven leaps to nearly five billion degrees Celsius—matching the blistering core of a massive star in its final hours before total collapse. Nearly a quarter-million miles away, the cold, ancient face of the Moon turns fierce volcanic orange on the side facing you. Four-billion-year-old impact craters soften and flow together into smooth, glowing rivers of liquid lunar rock.",
+      "visualSummary": "Backlit Mode-2 close-up of the lunar surface: sharp rim light igniting ancient gray craters into glowing rivers of molten orange lava as dust sublimates into thin shimmering plumes.",
+      "cameraMove": "low-altitude flyover across melting lunar craters",
+      "sfxCue": "lava_crackle_deep_resonance",
+      "hudCounter": "MINUTE 27 • 4.97B°C",
+      "thoughtBubble": "",
+      "popCaption": "MELTING THE MOON",
+      "assetsNeeded": [
+        "moon_craters",
+        "lunar_lava_rivers",
+        "intense_rim_light"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 31,
+      "chapter": "Breaking the Solar System",
+      "escalationLevel": "Level 5 - Solar System",
+      "speaker": "narrator",
+      "narration": "Minute thirty hits thirty-nine point seven billion degrees Celsius—deep inside the furnace of a core-collapse supernova. Your glow is now almost pure, lethal gamma radiation racing outward at the speed of light. Eight minutes after it leaves your skin, that blinding wave slams straight into the Sun itself, scorching its outer atmosphere like an industrial blowtorch aimed directly at a campfire.",
+      "visualSummary": "Vast solar system vista: a searing blue-white beam of gamma brilliance expanding outward from Earth's former orbit and crashing into the turbulent golden surface of the Sun, kicking up colossal solar flares.",
+      "cameraMove": "rapid cosmic tracking dolly from Earth orbit to Sun",
+      "sfxCue": "gamma_wave_solar_flare_roar",
+      "hudCounter": "MINUTE 30 • 39.7B°C",
+      "thoughtBubble": "",
+      "popCaption": "SUPERNOVA HEAT",
+      "assetsNeeded": [
+        "sun_surface",
+        "solar_flares",
+        "gamma_wavefront"
+      ],
+      "pauseAfterMs": 380
+    },
+    {
+      "sceneNumber": 32,
+      "chapter": "Breaking the Solar System",
+      "escalationLevel": "Level 5 - Solar System",
+      "speaker": "character",
+      "narration": "Hold on—am I seriously making the actual Sun break a sweat right now?",
+      "visualSummary": "Stylized split visual showing the tiny glowing character floating casually in dark space while the massive golden Sun visibly ripples and flares in the far background.",
+      "cameraMove": "subtle zoom-out revealing towering Sun",
+      "sfxCue": "solar_rumble_chime",
+      "hudCounter": "MINUTE 30 • 39.7B°C",
+      "thoughtBubble": "Who's the star now?",
+      "popCaption": "SUN SWEATING",
+      "assetsNeeded": [
+        "distant_sun",
+        "space_mist",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 33,
+      "chapter": "Breaking the Solar System",
+      "escalationLevel": "Level 5 - Cosmic",
+      "speaker": "narrator",
+      "narration": "Minute thirty-five crosses one point two seven trillion degrees Celsius, and ordinary matter simply stops making sense. Atoms do not merely lose their orbiting electrons here; even the fiercely bound protons and neutrons locked inside atomic nuclei cannot withstand this heat. Your body is now recreating the violent, chaotic conditions that filled the entire baby universe just microseconds after the Big Bang.",
+      "visualSummary": "Abstract Mode-2 quantum-diorama scene: glowing atomic nuclei drifting near the radiant silhouette shatter into luminous swirling ribbons of subatomic light against deep velvety black space.",
+      "cameraMove": "macro push-in transitioning into swirling particle sea",
+      "sfxCue": "quantum_shatter_ethereal_bass",
+      "hudCounter": "MINUTE 35 • 1.27T°C",
+      "thoughtBubble": "",
+      "popCaption": "ATOMS UNRAVEL",
+      "assetsNeeded": [
+        "atomic_nuclei",
+        "subatomic_ribbons",
+        "deep_space"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 34,
+      "chapter": "Breaking the Solar System",
+      "escalationLevel": "Level 5 - Cosmic",
+      "speaker": "narrator",
+      "narration": "By Minute thirty-seven, you hit five point zero eight trillion degrees Celsius—practically matching the five-point-five-trillion-degree quark-gluon plasma created inside CERN's Large Hadron Collider, the hottest material humanity has ever made. Every stray speck of cosmic dust drifting within miles of your sneakers instantly melts into a shimmering, frictionless soup of free quarks and gluons—the fundamental building blocks of everything you have ever touched.",
+      "visualSummary": "Luminous iridescent plasma fluid swirling gracefully around the glowing silhouette in deep space, iridescent cyan and gold tendrils pulsing like liquid starlight.",
+      "cameraMove": "smooth orbital glide through glowing quark plasma",
+      "sfxCue": "crystalline_hum_deep_swell",
+      "hudCounter": "MINUTE 37 • 5.08T°C",
+      "thoughtBubble": "",
+      "popCaption": "QUARK SOUP",
+      "assetsNeeded": [
+        "quark_gluon_plasma",
+        "cosmic_dust",
+        "human_character"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 35,
+      "chapter": "Breaking the Solar System",
+      "escalationLevel": "Level 5 - Galactic",
+      "speaker": "narrator",
+      "narration": "Fast-forward to Minute fifty, and the doubling engine leaves human comprehension in the dust—over forty quadrillion degrees Celsius. At this point, the light pouring off your single body outshines the entire Milky Way galaxy, drowning out a hundred billion stars from across intergalactic space. One ordinary person who just wanted morning coffee is now the brightest lighthouse in the observable universe. Yet the clock keeps ticking.",
+      "visualSummary": "Grand galactic panorama: the spiral arms of the Milky Way bathed in cold blue stardust while one tiny pinpoint near the Orion spur blazes brighter than the entire galactic core combined.",
+      "cameraMove": "epic wide pull-back across spiral galaxy",
+      "sfxCue": "galactic_choir_bass_riser",
+      "hudCounter": "MINUTE 50 • 4.16x10^16°C",
+      "thoughtBubble": "",
+      "popCaption": "BRIGHTER THAN GALAXY",
+      "assetsNeeded": [
+        "milky_way_galaxy",
+        "blinding_starburst",
+        "intergalactic_space"
+      ],
+      "pauseAfterMs": 400
+    },
+    {
+      "sceneNumber": 36,
+      "chapter": "The Speed Limit of Heat",
+      "escalationLevel": "Level 6 - Cosmic Limit",
+      "speaker": "character",
+      "narration": "Wait a second—is there even a ceiling to this, or am I about to break reality?",
+      "visualSummary": "Minimalist silhouette suspended in pure glowing geometric light waves, space itself subtly rippling and warping around the frame edges.",
+      "cameraMove": "slow eerie push-in with subtle lens warp",
+      "sfxCue": "reality_stretch_heartbeat",
+      "hudCounter": "MINUTE 75 • WARPING",
+      "thoughtBubble": "Please let there be an off switch.",
+      "popCaption": "THE CEILING",
+      "assetsNeeded": [
+        "warping_spacetime_grid",
+        "radiant_silhouette"
+      ],
+      "pauseAfterMs": 300
+    },
+    {
+      "sceneNumber": 37,
+      "chapter": "The Speed Limit of Heat",
+      "escalationLevel": "Level 6 - Cosmic Limit",
+      "speaker": "narrator",
+      "narration": "Actually, physics does have a final wall. Watch the clock race past Minute seventy, Minute eighty-five, and Minute ninety-nine. At Minute one hundred two—less than two hours after your alarm went off—you slam straight into the Planck temperature: roughly one hundred forty-two nonillion degrees. That is the theoretical absolute upper limit of heat in modern physics, where our equations simply run out of road.",
+      "visualSummary": "Rapid HUD countdown accelerating through blurred cosmic numbers before slamming into a stark crystalline grid of glowing white space, every axis vibrating violently under immense heat.",
+      "cameraMove": "high-speed tunnel zoom stopping abruptly on crystalline grid",
+      "sfxCue": "tick_acceleration_hard_impact_stop",
+      "hudCounter": "MINUTE 102 • 1.42x10^32 K",
+      "thoughtBubble": "",
+      "popCaption": "PLANCK LIMIT",
+      "assetsNeeded": [
+        "spacetime_lattice",
+        "blinding_white_void",
+        "human_character"
+      ],
+      "pauseAfterMs": 420
+    },
+    {
+      "sceneNumber": 38,
+      "chapter": "The Speed Limit of Heat",
+      "escalationLevel": "Level 6 - Cosmic Limit",
+      "speaker": "narrator",
+      "narration": "At this unimaginable frontier, the wavelengths of light pouring off your skin shrink down to the Planck length—the tiniest meaningful pixel of space itself. Honestly, no physicist alive knows with certainty what really happens here. Gravity and quantum mechanics collide head-on at this exact temperature, and until humanity discovers a complete theory of quantum gravity, this boundary remains nature's ultimate locked door.",
+      "visualSummary": "Atmospheric Mode-2 visual metaphor: shrinking neon light waves compressing down to microscopic glowing cubes of spacetime foam shimmering mysteriously in deep obsidian darkness.",
+      "cameraMove": "macro glide across glowing quantum foam",
+      "sfxCue": "mysterious_ambient_pad_glass_hum",
+      "hudCounter": "MINUTE 102 • UNKNOWN PHYSICS",
+      "thoughtBubble": "",
+      "popCaption": "PHYSICS BREAKS",
+      "assetsNeeded": [
+        "quantum_foam",
+        "shrinking_wavelengths",
+        "obsidian_void"
+      ],
+      "pauseAfterMs": 380
+    },
+    {
+      "sceneNumber": 39,
+      "chapter": "The Speed Limit of Heat",
+      "escalationLevel": "Level 6 - Cosmic Limit",
+      "speaker": "narrator",
+      "narration": "Under classic general relativity, cramming that much pure light energy into one human-sized spot bends spacetime so violently that it collapses inward into a kugelblitz—a black hole forged not from heavy matter, but from pure heat and light. Newer quantum research suggests empty space might spark into particle pairs before a light-only black hole can even finish forming. Either way, the unstoppable doubling finally ends.",
+      "visualSummary": "Breathtaking dark sphere ringed by a razor-thin halo of warped golden-white light pulling all stray glowing radiation inward as subtle sparks of quantum particles shimmer around its edge.",
+      "cameraMove": "slow dramatic orbital circle around glowing event horizon",
+      "sfxCue": "gravity_collapse_deep_silence",
+      "hudCounter": "MINUTE 102 • KUGELBLITZ",
+      "thoughtBubble": "",
+      "popCaption": "BLACK HOLE OF LIGHT",
+      "assetsNeeded": [
+        "kugelblitz_black_hole",
+        "warped_light_halo",
+        "quantum_sparks"
+      ],
+      "pauseAfterMs": 450
+    },
+    {
+      "sceneNumber": 40,
+      "chapter": "The Speed Limit of Heat",
+      "escalationLevel": "Level 6 - Cosmic Limit",
+      "speaker": "character",
+      "narration": "Wait... everything just went completely quiet. Did I finally cool down?",
+      "visualSummary": "Complete serene darkness punctuated by a single gentle pinpoint of warm morning gold pulsing softly in the center of the frame.",
+      "cameraMove": "still frame with gentle breathing push-in",
+      "sfxCue": "soft_heartbeat_fade_to_silence",
+      "hudCounter": "COOLING...",
+      "thoughtBubble": "Wait... is that birdsong?",
+      "popCaption": "SILENCE",
+      "assetsNeeded": [
+        "warm_light_pinpoint",
+        "dark_void"
+      ],
+      "pauseAfterMs": 500
+    },
+    {
+      "sceneNumber": 41,
+      "chapter": "Full Circle",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "In one soft, soundless flash of Hawking radiation, the microscopic cosmic storm evaporates completely, snapping the impossible timeline shut like a released rubber band. The shattered Moon fades away. The boiling oceans calm into steady blue tides. The blazing plasma dissolves into the gentle hum of a refrigerator and cool golden sunlight slanting peacefully across a quiet wooden kitchen table.",
+      "visualSummary": "Seamless golden light dissolve blooming from the pinpoint straight back into the warm, tranquil backlit Mode-2 kitchen at dawn, dust motes floating lazily in cool sunlit air.",
+      "cameraMove": "gentle floating crane descent toward wooden kitchen table",
+      "sfxCue": "warm_shimmer_refrigerator_hum_birdsong",
+      "hudCounter": "7:00 AM • 37°C",
+      "thoughtBubble": "",
+      "popCaption": "BACK TO NORMAL",
+      "assetsNeeded": [
+        "sunlit_kitchen",
+        "dust_motes",
+        "wooden_table"
+      ],
+      "pauseAfterMs": 400
+    },
+    {
+      "sceneNumber": 42,
+      "chapter": "Full Circle",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "Your wristwatch reads seven on the dot, and your body rests at a comfortable thirty-seven degrees Celsius. Steam curls lazily from your coffee mug—not boiling, just warm enough to hold. And right beside it sits Pip, your solid little tungsten cube, cool to the touch, with two slightly crooked plastic googly eyes staring patiently right back up at you. Turns out, some mornings are worth keeping cool.",
+      "visualSummary": "Warm heartfelt Mode-2 close-up of the intact steaming coffee mug beside cool solid tungsten cube Pip, whose slightly crooked googly eyes catch the morning rim light as the character's hand gently taps Pip's top.",
+      "cameraMove": "tender slow push-in on Pip and steaming mug",
+      "sfxCue": "gentle_ceramic_clink_warm_piano_chord",
+      "hudCounter": "MINUTE 0 • 37°C",
+      "thoughtBubble": "Missed you, buddy.",
+      "popCaption": "STAY COOL",
+      "assetsNeeded": [
+        "tungsten_cube_pip",
+        "ceramic_mug",
+        "morning_sunbeams",
+        "human_hand"
+      ],
+      "pauseAfterMs": 600
+    }
+  ],
+  "mascotAnchor": "Pip — a tiny solid tungsten desk cube with cheap plastic googly eyes"
+}

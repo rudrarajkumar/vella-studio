@@ -40,17 +40,25 @@ import java.util.Locale
 fun ScoutTabScreen(
     outliers: List<OutlierTopic>,
     selectedNiche: String,
+    strictNewSmallOnly: Boolean,
     isScanning: Boolean,
     statusNote: String,
     onSelectNiche: (String) -> Unit,
+    onToggleStrictNewSmall: (Boolean) -> Unit,
     onScanLive: () -> Unit,
     onSyncCloud: () -> Unit,
-    onUseTopic: (OutlierTopic) -> Unit
+    onUseTopic: (OutlierTopic) -> Unit,
+    onUseBlueprint: (ViralBlueprint) -> Unit
 ) {
+    var scoutMode by remember { mutableIntStateOf(0) } // 0 = Small New Breakouts, 1 = All-IQ Viral Picks
     val niches = remember { YouTubeOutlierScout.nicheQueries.keys.toList() }
-    val filtered = remember(outliers, selectedNiche) {
-        val byNiche = outliers.filter { it.niche == selectedNiche }
-        byNiche.ifEmpty { outliers }
+
+    val filtered = remember(outliers, selectedNiche, strictNewSmallOnly) {
+        val capSubs = if (strictNewSmallOnly) 60_000L else 120_000L
+        val valid = outliers.filter { it.subscribers in 1L..capSubs && it.outlierScore >= 2.5 }
+        val byNiche = valid.filter { it.niche == selectedNiche }
+        val base = byNiche.ifEmpty { valid }
+        base.sortedByDescending { YouTubeOutlierScout.compositeBreakoutRank(it) }
     }
     val winner = filtered.firstOrNull()
 
@@ -60,146 +68,277 @@ fun ScoutTabScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Text("Viral Outlier Scout", color = VellaColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Breakout Viral Scout", color = VellaColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Text(
-                "Finds small YouTube channels breaking out 10x-100x above their subscriber count — zero API keys required.",
+                "Hunts newly opened small channels whose videos blew up 3x–100x above their size—zero big channels, zero kids slop.",
                 color = VellaColors.TextMuted,
                 fontSize = 13.sp
             )
             Spacer(Modifier.height(10.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(rememberScrollState())
-            ) {
-                niches.forEach { n ->
-                    val sel = n == selectedNiche
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(0 to "Small New Breakouts", 1 to "All-IQ Viral Picks (10)").forEach { (idx, label) ->
+                    val sel = scoutMode == idx
                     Surface(
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(12.dp),
                         color = if (sel) VellaColors.Emerald else VellaColors.Surface,
                         border = BorderStroke(1.dp, if (sel) VellaColors.Emerald else VellaColors.Border),
-                        modifier = Modifier.clickable { onSelectNiche(n) }
+                        modifier = Modifier.weight(1f).clickable { scoutMode = idx }
                     ) {
-                        Text(
-                            n,
-                            color = if (sel) Color.Black else VellaColors.TextPrimary,
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = onScanLive,
-                    enabled = !isScanning,
-                    colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    if (isScanning) {
-                        CircularProgressIndicator(strokeWidth = 2.dp, color = Color.Black, modifier = Modifier.size(16.dp))
-                    } else {
-                        Icon(Icons.Rounded.Explore, null, modifier = Modifier.size(18.dp))
-                    }
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (isScanning) "Scanning..." else "Live Scan Now", fontWeight = FontWeight.Bold)
-                }
-                OutlinedButton(
-                    onClick = onSyncCloud,
-                    enabled = !isScanning,
-                    border = BorderStroke(1.dp, VellaColors.Border),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Rounded.Refresh, null, tint = VellaColors.TextPrimary, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Sync Daily Cloud", color = VellaColors.TextPrimary)
-                }
-            }
-            if (statusNote.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
-                Text(statusNote, color = VellaColors.Emerald, fontSize = 12.sp)
-            }
-        }
-
-        if (winner != null) {
-            item {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = VellaColors.SurfaceAlt,
-                    border = BorderStroke(1.2.dp, VellaColors.Emerald.copy(alpha = 0.6f))
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(shape = CircleShape, color = VellaColors.EmeraldSoft) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp)
+                        ) {
+                            Icon(
+                                if (idx == 0) Icons.Rounded.LocalFireDepartment else Icons.Rounded.Bolt,
+                                null,
+                                tint = if (sel) Color.Black else VellaColors.Emerald,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
                             Text(
-                                "TODAY'S #1 AUTO-PICK • ${winner.outlierScore}x OUTLIER",
-                                color = VellaColors.Emerald,
-                                fontSize = 10.5.sp,
+                                label,
+                                color = if (sel) Color.Black else Color.White,
+                                fontSize = 12.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Text(winner.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            "${winner.channelName}  •  ${PromptBridge.formatCompact(winner.views)} views  •  ${PromptBridge.formatCompact(winner.subscribers)} subs  •  ${winner.durationSec / 60}m ${winner.durationSec % 60}s",
-                            color = VellaColors.TextMuted,
-                            fontSize = 12.sp
-                        )
-                        Button(
-                            onClick = { onUseTopic(winner) },
-                            colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
-                            modifier = Modifier.fillMaxWidth()
+                    }
+                }
+            }
+        }
+
+        if (scoutMode == 1) {
+            item {
+                Text(
+                    "Engineered from YouTube's watch-time & satisfaction ML + Information-Gap psychology. Zero copying, zero jargon—built to hook every viewer.",
+                    color = VellaColors.TextMuted,
+                    fontSize = 12.5.sp
+                )
+            }
+            itemsIndexed(PromptBridge.allIqBlueprints, key = { _, bp -> bp.id }) { idx, bp ->
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = VellaColors.Surface,
+                    border = BorderStroke(1.dp, if (idx == 0) VellaColors.Emerald.copy(alpha = 0.6f) else VellaColors.Border),
+                    modifier = Modifier.fillMaxWidth().clickable { onUseBlueprint(bp) }
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Send to Stage 1 Script Bridge", fontWeight = FontWeight.Bold)
+                            Surface(shape = CircleShape, color = VellaColors.EmeraldSoft) {
+                                Text(
+                                    "#${idx + 1} • ${bp.archetype.uppercase(Locale.US)}",
+                                    color = VellaColors.Emerald,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                )
+                            }
+                            Surface(shape = RoundedCornerShape(6.dp), color = Color.Black) {
+                                Text(
+                                    bp.thumbnailText,
+                                    color = Color.White,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Black,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                        Text(bp.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("\"${bp.openingHook}\"", color = VellaColors.TextMuted, fontSize = 12.sp)
+                        Text("3D Thumbnail: ${bp.thumbnailFrame}", color = VellaColors.Gold, fontSize = 11.5.sp)
+                    }
+                }
+            }
+        } else {
+            item {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState())
+                ) {
+                    niches.forEach { n ->
+                        val sel = n == selectedNiche
+                        Surface(
+                            shape = CircleShape,
+                            color = if (sel) VellaColors.Emerald else VellaColors.Surface,
+                            border = BorderStroke(1.dp, if (sel) VellaColors.Emerald else VellaColors.Border),
+                            modifier = Modifier.clickable { onSelectNiche(n) }
+                        ) {
+                            Text(
+                                n,
+                                color = if (sel) Color.Black else VellaColors.TextPrimary,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Tune, null, tint = VellaColors.TextMuted, modifier = Modifier.size(16.dp))
+                    listOf(true to "New & Tiny (<60K subs)", false to "All Small (<120K subs)").forEach { (strict, lbl) ->
+                        val sel = strictNewSmallOnly == strict
+                        Surface(
+                            shape = CircleShape,
+                            color = if (sel) VellaColors.EmeraldSoft else VellaColors.Surface,
+                            border = BorderStroke(1.dp, if (sel) VellaColors.Emerald else VellaColors.Border),
+                            modifier = Modifier.clickable { onToggleStrictNewSmall(strict) }
+                        ) {
+                            Text(
+                                lbl,
+                                color = if (sel) VellaColors.Emerald else VellaColors.TextMuted,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = onScanLive,
+                        enabled = !isScanning,
+                        colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        if (isScanning) {
+                            CircularProgressIndicator(strokeWidth = 2.dp, color = Color.Black, modifier = Modifier.size(16.dp))
+                        } else {
+                            Icon(Icons.Rounded.Explore, null, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isScanning) "Scanning..." else "Live Breakout Scan", fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = onSyncCloud,
+                        enabled = !isScanning,
+                        border = BorderStroke(1.dp, VellaColors.Border),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Rounded.Refresh, null, tint = VellaColors.TextPrimary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Sync Daily Cloud", color = VellaColors.TextPrimary)
+                    }
+                }
+                if (statusNote.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(statusNote, color = VellaColors.Emerald, fontSize = 12.sp)
+                }
+            }
+
+            if (winner != null) {
+                item {
+                    val ageTxt = PromptBridge.formatAgeLabel(winner.channelAgeDays)
+                    val vidTxt = if (winner.videoCount > 0) "${winner.videoCount} vids" else ""
+                    val badgeParts = buildList {
+                        if (winner.isNewChannel) add("NEW CHANNEL")
+                        add("${winner.outlierScore}x BREAKOUT")
+                        if (winner.allIqScore > 0) add("ALL-IQ ${winner.allIqScore}")
+                    }.joinToString(" • ")
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = VellaColors.SurfaceAlt,
+                        border = BorderStroke(1.2.dp, VellaColors.Emerald.copy(alpha = 0.65f))
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Surface(shape = CircleShape, color = VellaColors.EmeraldSoft) {
+                                Text(
+                                    badgeParts,
+                                    color = VellaColors.Emerald,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                            Text(winner.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            val metaLine = buildList {
+                                add(winner.channelName)
+                                add("${PromptBridge.formatCompact(winner.subscribers)} subs")
+                                if (ageTxt.isNotBlank()) add(ageTxt)
+                                if (vidTxt.isNotBlank()) add(vidTxt)
+                                add("${PromptBridge.formatCompact(winner.views)} views")
+                                add("${winner.durationSec / 60}m ${winner.durationSec % 60}s")
+                            }.joinToString("  •  ")
+                            Text(metaLine, color = VellaColors.TextMuted, fontSize = 12.sp)
+                            Button(
+                                onClick = { onUseTopic(winner) },
+                                colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Alter & Upgrade in Stage 1 Bridge", fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
             }
-        }
 
-        items(filtered.drop(1), key = { it.videoId.ifBlank { it.title } }) { topic ->
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = VellaColors.Surface,
-                border = BorderStroke(1.dp, VellaColors.Border),
-                modifier = Modifier.fillMaxWidth().clickable { onUseTopic(topic) }
-            ) {
-                Row(
-                    Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+            items(filtered.drop(1), key = { it.videoId.ifBlank { it.title } }) { topic ->
+                val ageTxt = PromptBridge.formatAgeLabel(topic.channelAgeDays)
+                val vidTxt = if (topic.videoCount > 0) "${topic.videoCount} vids" else ""
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = VellaColors.Surface,
+                    border = BorderStroke(1.dp, VellaColors.Border),
+                    modifier = Modifier.fillMaxWidth().clickable { onUseTopic(topic) }
                 ) {
-                    Surface(shape = RoundedCornerShape(10.dp), color = VellaColors.EmeraldSoft) {
-                        Text(
-                            "${topic.outlierScore}x",
-                            color = VellaColors.Emerald,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Black,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(topic.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            "${topic.channelName} • ${PromptBridge.formatCompact(topic.views)} views / ${PromptBridge.formatCompact(topic.subscribers)} subs • ${topic.durationSec / 60}m",
-                            color = VellaColors.TextMuted,
-                            fontSize = 11.5.sp
-                        )
+                    Row(
+                        Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Surface(shape = RoundedCornerShape(10.dp), color = VellaColors.EmeraldSoft) {
+                                Text(
+                                    "${topic.outlierScore}x",
+                                    color = VellaColors.Emerald,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Black,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                            if (topic.isNewChannel) {
+                                Spacer(Modifier.height(4.dp))
+                                Text("NEW", color = VellaColors.Gold, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(topic.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            val info = buildList {
+                                add(topic.channelName)
+                                add("${PromptBridge.formatCompact(topic.subscribers)} subs")
+                                if (ageTxt.isNotBlank()) add(ageTxt)
+                                if (vidTxt.isNotBlank()) add(vidTxt)
+                                add("${PromptBridge.formatCompact(topic.views)} views")
+                            }.joinToString(" • ")
+                            Text(info, color = VellaColors.TextMuted, fontSize = 11.5.sp)
+                        }
                     }
                 }
             }
-        }
 
-        if (filtered.isEmpty() && !isScanning) {
-            item {
-                Text(
-                    "Tap 'Live Scan Now' to scan YouTube viral outliers right away.",
-                    color = VellaColors.TextMuted,
-                    fontSize = 13.5.sp,
-                    modifier = Modifier.padding(vertical = 24.dp)
-                )
+            if (filtered.isEmpty() && !isScanning) {
+                item {
+                    Text(
+                        "No small newly opened breakout channels cached in this niche yet. Tap 'Live Breakout Scan' or switch to 'All-IQ Viral Picks (10)' above.",
+                        color = VellaColors.TextMuted,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(vertical = 18.dp)
+                    )
+                }
             }
         }
     }
@@ -208,9 +347,10 @@ fun ScoutTabScreen(
 @Composable
 fun ScriptBridgeTabScreen(
     selectedOutlier: OutlierTopic?,
+    selectedBlueprint: ViralBlueprint?,
     activeProject: VellaProject?,
     defaultVoice: String,
-    onClearOutlier: () -> Unit,
+    onClearSelection: () -> Unit,
     onProjectImported: (VellaProject) -> Unit,
     onSelectHook: (Int) -> Unit,
     onGoToAudio: () -> Unit
@@ -222,8 +362,8 @@ fun ScriptBridgeTabScreen(
     var pastedJson by remember { mutableStateOf("") }
     var parseError by remember { mutableStateOf("") }
 
-    val stage1Prompt = remember(selectedOutlier, customIdea, targetMinutes) {
-        PromptBridge.buildStage1ScriptPrompt(selectedOutlier, customIdea, targetMinutes)
+    val stage1Prompt = remember(selectedOutlier, selectedBlueprint, customIdea, targetMinutes) {
+        PromptBridge.buildStage1ScriptPrompt(selectedOutlier, selectedBlueprint, customIdea, targetMinutes)
     }
 
     LazyColumn(
@@ -247,24 +387,45 @@ fun ScriptBridgeTabScreen(
                 border = BorderStroke(1.dp, VellaColors.Border)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (selectedOutlier != null) {
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text("Active Viral Outlier (${selectedOutlier.outlierScore}x):", color = VellaColors.Emerald, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            TextButton(onClick = onClearOutlier, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                Icon(Icons.Rounded.Close, null, modifier = Modifier.size(14.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Custom Idea", fontSize = 12.sp)
+                    when {
+                        selectedBlueprint != null -> {
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text("All-IQ Blueprint (${selectedBlueprint.archetype}):", color = VellaColors.Emerald, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                                    Icon(Icons.Rounded.Close, null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Custom Idea", fontSize = 12.sp)
+                                }
                             }
+                            Text(selectedBlueprint.title, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Thumbnail: ${selectedBlueprint.thumbnailText}", color = VellaColors.Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text(selectedOutlier.title, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
-                    } else {
-                        OutlinedTextField(
-                            value = customIdea,
-                            onValueChange = { customIdea = it },
-                            label = { Text("Type your own 'What If' idea") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        selectedOutlier != null -> {
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text(
+                                    "Small-Channel Breakout (${selectedOutlier.outlierScore}x • ${PromptBridge.formatCompact(selectedOutlier.subscribers)} subs):",
+                                    color = VellaColors.Emerald,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                                    Icon(Icons.Rounded.Close, null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Custom Idea", fontSize = 12.sp)
+                                }
+                            }
+                            Text(selectedOutlier.title, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Gemini Pro will ALTER this into a sharper original angle (never copied).", color = VellaColors.TextMuted, fontSize = 11.5.sp)
+                        }
+                        else -> {
+                            OutlinedTextField(
+                                value = customIdea,
+                                onValueChange = { customIdea = it },
+                                label = { Text("Type your own 'What If' idea") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -336,8 +497,8 @@ fun ScriptBridgeTabScreen(
                         onClick = {
                             val res = PromptBridge.parseStage1Response(
                                 rawText = pastedJson,
-                                niche = selectedOutlier?.niche ?: "Custom",
-                                sourceOutlierTitle = selectedOutlier?.title ?: customIdea,
+                                niche = selectedBlueprint?.niche ?: selectedOutlier?.niche ?: "Custom",
+                                sourceOutlierTitle = selectedBlueprint?.title ?: selectedOutlier?.title ?: customIdea,
                                 voiceId = defaultVoice
                             )
                             res.onSuccess { proj ->

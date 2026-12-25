@@ -49,6 +49,11 @@ object VellaStore {
                     .put("publishedLabel", t.publishedLabel)
                     .put("outlierScore", t.outlierScore)
                     .put("niche", t.niche)
+                    .put("videoCount", t.videoCount)
+                    .put("joinedDate", t.joinedDate)
+                    .put("channelAgeDays", t.channelAgeDays)
+                    .put("isNewChannel", t.isNewChannel)
+                    .put("allIqScore", t.allIqScore)
             )
         }
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
@@ -67,17 +72,24 @@ object VellaStore {
         else JSONObject(trimmed).optJSONArray("outliers") ?: JSONArray()
         (0 until arr.length()).mapNotNull { i ->
             val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val subs = o.optLong("subscribers", 0L)
+            if (subs <= 0L) return@mapNotNull null
             OutlierTopic(
                 videoId = o.optString("videoId", ""),
                 title = o.optString("title", ""),
                 channelName = o.optString("channelName", ""),
                 channelUrl = o.optString("channelUrl", ""),
                 views = o.optLong("views", 0L),
-                subscribers = o.optLong("subscribers", 0L),
+                subscribers = subs,
                 durationSec = o.optInt("durationSec", 0),
                 publishedLabel = o.optString("publishedLabel", ""),
                 outlierScore = o.optDouble("outlierScore", 0.0),
-                niche = o.optString("niche", "Physics Escalation")
+                niche = o.optString("niche", "Physics Escalation"),
+                videoCount = o.optInt("videoCount", 0),
+                joinedDate = o.optString("joinedDate", ""),
+                channelAgeDays = o.optInt("channelAgeDays", -1),
+                isNewChannel = o.optBoolean("isNewChannel", false),
+                allIqScore = o.optInt("allIqScore", 0)
             ).takeIf { it.title.isNotBlank() }
         }
     }.getOrDefault(emptyList())

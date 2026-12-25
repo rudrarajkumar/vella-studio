@@ -10,6 +10,21 @@ data class OutlierTopic(
     val durationSec: Int,
     val publishedLabel: String,
     val outlierScore: Double,
+    val niche: String,
+    val videoCount: Int = 0,
+    val joinedDate: String = "",
+    val channelAgeDays: Int = -1,
+    val isNewChannel: Boolean = false,
+    val allIqScore: Int = 0
+)
+
+data class ViralBlueprint(
+    val id: String,
+    val title: String,
+    val thumbnailText: String,
+    val thumbnailFrame: String,
+    val openingHook: String,
+    val archetype: String,
     val niche: String
 )
 

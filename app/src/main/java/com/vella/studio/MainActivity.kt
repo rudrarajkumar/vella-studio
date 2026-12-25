@@ -48,7 +48,9 @@ private fun VellaStudioApp() {
     var outliers by remember { mutableStateOf(VellaStore.loadOutliers(context)) }
     var projects by remember { mutableStateOf(VellaStore.loadProjects(context)) }
     var selectedNiche by remember { mutableStateOf("Physics Escalation") }
+    var strictNewSmallOnly by remember { mutableStateOf(true) }
     var selectedOutlier by remember { mutableStateOf<OutlierTopic?>(outliers.firstOrNull()) }
+    var selectedBlueprint by remember { mutableStateOf<ViralBlueprint?>(null) }
     var activeProjectId by remember { mutableStateOf(projects.firstOrNull()?.id) }
     var isScanning by remember { mutableStateOf(false) }
     var scoutNote by remember { mutableStateOf("") }
@@ -62,8 +64,8 @@ private fun VellaStudioApp() {
         if (cloud.isNotEmpty()) {
             outliers = cloud
             VellaStore.saveOutliers(context, cloud)
-            if (selectedOutlier == null) selectedOutlier = cloud.firstOrNull()
-            scoutNote = "Synced ${cloud.size} daily viral outliers from cloud."
+            if (selectedOutlier == null && selectedBlueprint == null) selectedOutlier = cloud.firstOrNull()
+            scoutNote = "Synced ${cloud.size} verified small-channel breakouts from cloud."
         }
     }
 
@@ -120,21 +122,24 @@ private fun VellaStudioApp() {
                 0 -> ScoutTabScreen(
                     outliers = outliers,
                     selectedNiche = selectedNiche,
+                    strictNewSmallOnly = strictNewSmallOnly,
                     isScanning = isScanning,
                     statusNote = scoutNote,
                     onSelectNiche = { selectedNiche = it },
+                    onToggleStrictNewSmall = { strictNewSmallOnly = it },
                     onScanLive = {
                         scope.launch {
                             isScanning = true
-                            scoutNote = "Scanning YouTube public outliers in $selectedNiche..."
-                            val found = YouTubeOutlierScout.scanLiveOutliers(selectedNiche)
+                            val capLbl = if (strictNewSmallOnly) "<60K subs & new" else "<120K subs"
+                            scoutNote = "Scanning small breakout channels ($capLbl) in $selectedNiche..."
+                            val found = YouTubeOutlierScout.scanLiveOutliers(selectedNiche, strictNewSmallOnly)
                             if (found.isNotEmpty()) {
                                 val merged = (found + outliers.filter { it.niche != selectedNiche }).distinctBy { it.videoId }
                                 outliers = merged
                                 VellaStore.saveOutliers(context, merged)
-                                scoutNote = "Found ${found.size} viral outliers! Top pick: ${found.first().outlierScore}x."
+                                scoutNote = "Found ${found.size} verified small-channel breakouts! Top: ${found.first().outlierScore}x (${PromptBridge.formatCompact(found.first().subscribers)} subs)."
                             } else {
-                                scoutNote = "No matches returned right now — try another niche or Sync Daily Cloud."
+                                scoutNote = "0 strict small breakouts in this query — try 'All Small (<120K)' or use 'All-IQ Viral Picks (10)'."
                             }
                             isScanning = false
                         }
@@ -146,23 +151,33 @@ private fun VellaStudioApp() {
                             if (cloud.isNotEmpty()) {
                                 outliers = cloud
                                 VellaStore.saveOutliers(context, cloud)
-                                scoutNote = "Loaded ${cloud.size} outliers from daily cloud run."
+                                scoutNote = "Loaded ${cloud.size} verified small-channel breakouts from cloud."
                             } else {
-                                scoutNote = "Daily cloud feed not generated yet — tap Live Scan Now or Run Cloud Scout in Studio."
+                                scoutNote = "Cloud feed pending — tap Run Cloud Scout in Studio tab."
                             }
                             isScanning = false
                         }
                     },
                     onUseTopic = { topic ->
+                        selectedBlueprint = null
                         selectedOutlier = topic
+                        tab = 1
+                    },
+                    onUseBlueprint = { bp ->
+                        selectedOutlier = null
+                        selectedBlueprint = bp
                         tab = 1
                     }
                 )
                 1 -> ScriptBridgeTabScreen(
                     selectedOutlier = selectedOutlier,
+                    selectedBlueprint = selectedBlueprint,
                     activeProject = activeProject,
                     defaultVoice = settings.defaultVoice,
-                    onClearOutlier = { selectedOutlier = null },
+                    onClearSelection = {
+                        selectedOutlier = null
+                        selectedBlueprint = null
+                    },
                     onProjectImported = { proj ->
                         val updated = listOf(proj) + projects.filterNot { it.id == proj.id }
                         projects = updated

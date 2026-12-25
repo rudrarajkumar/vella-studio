@@ -88,6 +88,9 @@ data class VellaProject(
     val sources: List<String> = emptyList(),
     val hookSummary: String = "",
     val sceneBlueprintJson: String = "",
+    val directScriptPy: String = "",
+    val assetsManifestJson: String = "",
+    val sketchfabCredits: List<String> = emptyList(),
     val qaSheetUrl: String = "",
     val videoDownloadUrl: String = "",
     val thumbnailPreviewUrl: String = "",
@@ -96,12 +99,14 @@ data class VellaProject(
 )
 
 data class RenderSyncResult(
-    val qaSheetUrl: String,
-    val videoDownloadUrl: String,
-    val thumbnailPreviewUrl: String,
+    val qaSheetUrl: String = "",
+    val videoDownloadUrl: String = "",
+    val thumbnailPreviewUrl: String = "",
     val audioDownloadUrl: String = "",
     val audioTimeline: List<SceneAudioTiming> = emptyList(),
-    val summary: String,
+    val assetsManifestJson: String = "",
+    val sketchfabCredits: List<String> = emptyList(),
+    val summary: String = "",
     val syncedAtMs: Long = System.currentTimeMillis()
 )
 
@@ -127,7 +132,8 @@ data class CloudRunInfo(
     val runId: Long,
     val status: String,
     val conclusion: String,
-    val htmlUrl: String
+    val htmlUrl: String,
+    val activeStep: String = ""
 )
 
 data class StudioSettings(

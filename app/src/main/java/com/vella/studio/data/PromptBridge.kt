@@ -269,6 +269,12 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON:
             sb.appendLine()
         }
 
+        if (project.sketchfabCredits.isNotEmpty()) {
+            sb.appendLine("3D Models (Sketchfab CC BY 4.0 / CC0):")
+            sb.appendLine(project.sketchfabCredits.joinToString(", "))
+            sb.appendLine()
+        }
+
         if (project.sources.isNotEmpty()) {
             sb.appendLine("Research & Sources (checked $todayStr):")
             project.sources.forEach { src -> sb.appendLine("- $src") }
@@ -678,6 +684,137 @@ INSPECT EVERY TILE CAREFULLY:
 1. Check for dark/unreadable frames, camera clipping, or subjects too small/off-center.
 2. Check HUD counter legibility, Mode-1 pop-caption contrast, and scale drama.
 3. Return an updated, corrected Stage 2 scene_blueprint.json ONLY for the weak scenes (keeping the exact same schema) so I can re-render cleanly before final 1080p export.
+    """.trimIndent()
+
+
+    fun parseScoutedAssetKeys(manifestJson: String): List<Triple<String, String, String>> = runCatching {
+        if (manifestJson.isBlank()) return emptyList()
+        val assets = JSONObject(manifestJson).optJSONObject("assets") ?: return emptyList()
+        val out = mutableListOf<Triple<String, String, String>>()
+        val keys = assets.keys()
+        while (keys.hasNext()) {
+            val k = keys.next()
+            val m = assets.optJSONObject(k) ?: continue
+            out.add(Triple(k, m.optString("name", k), m.optString("author", "Sketchfab")))
+        }
+        out
+    }.getOrDefault(emptyList())
+
+    fun buildNeon3DDirectorPrompt(project: VellaProject): String {
+        val timings = project.audioTimeline.associateBy { it.sceneNumber }
+        val scouted = parseScoutedAssetKeys(project.assetsManifestJson)
+        val assetLines = if (scouted.isNotEmpty()) {
+            scouted.joinToString("\n") { (k, name, author) -> "- \"$k\" -> Real Sketchfab GLB: $name (by $author)" }
+        } else {
+            "- Run Step 1 (Scout Real 3D Models) first so real Sketchfab asset keys appear here."
+        }
+        val sceneLines = project.scenes.joinToString("\n") { sc ->
+            val durSec = timings[sc.sceneNumber]?.durationMs?.div(1000.0)
+                ?: (sc.narration.split(Regex("\\s+")).count { it.isNotBlank() } / 2.6).coerceAtLeast(3.5)
+            "Scene #${sc.sceneNumber} (${String.format(Locale.US, "%.1f", durSec)}s) | HUD: \"${sc.hudCounter}\" | Pop: \"${sc.popCaption}\" | Shot: ${sc.visualSummary} | Assets: ${sc.assetsNeeded.joinToString()}"
+        }
+
+        return """
+You are the Lead 3D Blender 4.2 LTS Director for Vella Studio (Kaggle Cloud GPU Cycles CUDA Engine).
+Write ONLY ONE complete, clean Python file named `direct_scenes.py` defining `def build_scene(stage, scene_num, total_frames):`.
+
+DO NOT build stickmen or raw cubes for characters/vehicles—use ONLY the real downloaded Sketchfab 3D models below via `stage.spawn(...)`. Every Sketchfab model is automatically scale-normalized to `height_m` meters with its bottom snapped cleanly to `Z = 0`!
+
+VERIFIED DOWNLOADED SKETCHFAB 3D ASSETS (use exact keys):
+$assetLines
+
+AVAILABLE `stage` API (100% Blender 4.2 LTS CUDA safe):
+- `stage.set_environment(mood="golden_haze", hdri_query="sunset urban", ground="asphalt", haze=0.012)`
+  moods: "golden_haze", "backlit_embers", "storm_blue", "cosmic_void", "daylight_crisp", "crimson_apocalypse", "warm_interior"
+  grounds: "asphalt", "grass", "desert", "ocean", "wood_floor", "lava", "none"
+- `obj = stage.spawn(asset_key, loc=(x, y, z), rot_deg=(rx, ry, rz), height_m=1.75)` -> returns root Blender object (or None if missing)
+- `stage.animate_move(obj, end_loc=(x, y, z), start_frame=1, end_frame=total_frames)`
+- `stage.animate_rotate(obj, end_rot_deg=(rx, ry, rz), start_frame=1, end_frame=total_frames)`
+- `stage.animate_scale(obj, end_scale=2.0, start_frame=1, end_frame=total_frames)`
+- `stage.add_glow_aura(loc=(x, y, z), radius=0.8, color=(1.0, 0.35, 0.05), strength=12.0, expand_to=3.0, total_frames=total_frames)`
+- `stage.add_embers(count=35, color=(1.0, 0.55, 0.12), total_frames=total_frames)`
+- `stage.add_melting_puddle(loc=(x, y, 0.02), radius=1.8, color=(1.0, 0.32, 0.04), total_frames=total_frames)`
+- `stage.add_hero_light(loc=(x, y, z), energy=800.0, color=(1.0, 0.72, 0.45), size=3.0)`
+- `stage.set_camera(start_loc=(x, y, z), end_loc=(x, y, z), target=(tx, ty, tz), lens=35.0, dof_fstop=2.8, total_frames=total_frames)`
+
+PROJECT: "${project.title}"
+MASCOT ANCHOR: "${project.mascotAnchor}"
+
+SCENES TO DIRECT:
+$sceneLines
+
+RULES:
+1. Handle EVERY scene number cleanly (`if scene_num == 1: ... elif scene_num == 2: ... else: ...`).
+2. Frame hero subjects close and dramatic (camera 2.5m to 7m away, aimed at subject's chest/focal point, shallow DOF `dof_fstop=2.8`, warm rim backlight).
+3. Never leave the camera inside a wall or looking at empty ground.
+4. Return ONLY valid Python code (inside ```python ... ``` or raw).
+        """.trimIndent()
+    }
+
+    fun buildStarterDirectScriptPy(project: VellaProject): String {
+        val scouted = parseScoutedAssetKeys(project.assetsManifestJson).map { it.first }
+        val fallbackKey = scouted.firstOrNull().orEmpty().replace("\"", "")
+        val fbPy = if (fallbackKey.isNotBlank()) "\"$fallbackKey\"" else ""
+        val sb = StringBuilder()
+        sb.appendLine("# Auto-generated Vella Studio Real-3D Starter Choreography (uses real Sketchfab GLBs)")
+        sb.appendLine("def build_scene(stage, scene_num, total_frames):")
+        sb.appendLine("    scene_assets = {")
+        project.scenes.forEach { sc ->
+            val matched = sc.assetsNeeded.filter { it in scouted }.ifEmpty {
+                if (fallbackKey.isNotBlank()) listOf(fallbackKey) else emptyList()
+            }
+            val pyList = matched.joinToString(", ") { "\"${it.replace("\"", "")}\"" }
+            val low = "${sc.visualSummary} ${sc.narration}".lowercase(Locale.US)
+            val (mood, hdri, ground) = when {
+                listOf("space", "moon", "sun", "orbit", "galaxy").any { it in low } -> Triple("cosmic_void", "", "none")
+                listOf("ocean", "sea", "water", "wave").any { it in low } -> Triple("storm_blue", "overcast", "ocean")
+                listOf("kitchen", "room", "desk", "mug", "coffee", "indoor", "school", "class").any { it in low } -> Triple("warm_interior", "studio", "wood_floor")
+                listOf("lava", "melt", "fire", "heat", "hot", "boiling", "plasma", "glow").any { it in low } -> Triple("backlit_embers", "sunset", "lava")
+                else -> Triple("golden_haze", "sunset urban", "asphalt")
+            }
+            sb.appendLine("        ${sc.sceneNumber}: (\"$mood\", \"$hdri\", \"$ground\", [$pyList]),")
+        }
+        sb.appendLine("    }")
+        sb.appendLine("    mood, hdri, ground, keys = scene_assets.get(scene_num, (\"golden_haze\", \"sunset\", \"asphalt\", [$fbPy]))")
+        sb.appendLine("    stage.set_environment(mood=mood, hdri_query=hdri, ground=ground, haze=0.01)")
+        sb.appendLine("    placements = [(0.0, 0.0, 0.0, 1.75), (2.2, 1.4, 0.0, 1.5), (-2.1, 1.6, 0.0, 1.4), (0.0, 3.8, 0.0, 3.2)]")
+        sb.appendLine("    for idx, key in enumerate(keys[:4]):")
+        sb.appendLine("        px, py, pz, hm = placements[idx]")
+        sb.appendLine("        low_k = key.lower()")
+        sb.appendLine("        if any(t in low_k for t in ('mug', 'cup', 'cube', 'pip', 'watch', 'phone', 'tiffin', 'coin', 'key')):")
+        sb.appendLine("            hm = 0.35")
+        sb.appendLine("        elif any(t in low_k for t in ('building', 'skyscraper', 'tower', 'house', 'bridge')):")
+        sb.appendLine("            hm = 6.5")
+        sb.appendLine("        elif any(t in low_k for t in ('car', 'taxi', 'truck', 'bus', 'tank', 'plane')):")
+        sb.appendLine("            hm = 1.8")
+        sb.appendLine("        obj = stage.spawn(key, loc=(px, py, pz), rot_deg=(0.0, 0.0, -25.0 + idx * 30.0), height_m=hm)")
+        sb.appendLine("        if obj is not None and idx == 0:")
+        sb.appendLine("            stage.animate_rotate(obj, end_rot_deg=(0.0, 0.0, -10.0), start_frame=1, end_frame=total_frames)")
+        sb.appendLine("    if mood in ('backlit_embers', 'crimson_apocalypse'):")
+        sb.appendLine("        stage.add_embers(count=36, total_frames=total_frames)")
+        sb.appendLine("        stage.add_melting_puddle(loc=(0.0, 0.0, 0.02), radius=1.9, total_frames=total_frames)")
+        sb.appendLine("    stage.add_hero_light(loc=(2.5, -3.0, 3.5), energy=900.0)")
+        sb.appendLine("    cam_variants = [")
+        sb.appendLine("        ((0.4, -5.2, 1.7), (0.1, -3.5, 1.5), (0.0, 0.0, 1.0)),")
+        sb.appendLine("        ((-2.6, -4.6, 1.4), (1.8, -4.4, 1.6), (0.0, 0.3, 1.0)),")
+        sb.appendLine("        ((1.8, -5.8, 0.7), (0.8, -4.0, 2.4), (0.0, 0.0, 1.1)),")
+        sb.appendLine("    ]")
+        sb.appendLine("    s_loc, e_loc, tgt = cam_variants[scene_num % len(cam_variants)]")
+        sb.appendLine("    stage.set_camera(start_loc=s_loc, end_loc=e_loc, target=tgt, lens=35.0, dof_fstop=2.8, total_frames=total_frames)")
+        return sb.toString()
+    }
+
+    fun cleanPythonFromLlm(raw: String): String {
+        val m = Regex("```(?:python|py)?\\s*([\\s\\S]*?)```", RegexOption.IGNORE_CASE).find(raw)
+        return (m?.groupValues?.getOrNull(1) ?: raw).trim()
+    }
+
+    fun buildNeonVisionQaPrompt(project: VellaProject): String = """
+I am attaching the Kaggle Cloud GPU Visual QA Contact Sheet (`qa_contact_sheet.png`) rendered with our real Sketchfab 3D models in Blender 4.2 LTS for "${project.title}".
+
+ACT AS MY SLOT-STUDIO VISUAL DIRECTOR:
+1. Inspect every numbered tile for bad framing, clipped models, dark lighting, floating props, or boring angles.
+2. Output the FULL improved `direct_scenes.py` file (`def build_scene(stage, scene_num, total_frames):`) fixing every weak scene so I can paste it back into Vella Studio and render the final 3D MP4!
     """.trimIndent()
 
     fun formatCompact(n: Long): String = when {

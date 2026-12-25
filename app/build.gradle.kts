@@ -12,8 +12,8 @@ android {
         applicationId = "com.vella.studio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "3.0.0-cinema"
+        versionCode = 7
+        versionName = "4.0.0-real3d"
     }
 
     buildTypes {

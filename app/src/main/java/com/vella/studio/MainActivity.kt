@@ -265,12 +265,12 @@ private fun VellaStudioApp() {
                     onGoToProduce = { tab = 2 },
                     onGoToStudio = { tab = 4 }
                 )
-                2 -> OneTapProduceScreen(
+                2 -> Real3DProduceScreen(
                     project = activeProject,
                     channelSnapshot = channelSnapshot,
                     settings = settings,
                     onUpdateVoice = { v ->
-                        val cur = activeProject ?: return@OneTapProduceScreen
+                        val cur = activeProject ?: return@Real3DProduceScreen
                         val updatedProj = cur.copy(
                             voiceId = v,
                             rawScriptJson = PromptBridge.exportProjectScriptJson(
@@ -281,14 +281,24 @@ private fun VellaStudioApp() {
                         projects = updatedList
                         VellaStore.saveProjects(context, updatedList)
                     },
+                    onSaveDirectScript = { py ->
+                        val cur = activeProject ?: return@Real3DProduceScreen
+                        val updatedProj = cur.copy(directScriptPy = py)
+                        val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
+                        projects = updatedList
+                        VellaStore.saveProjects(context, updatedList)
+                    },
                     onRenderSynced = { res ->
-                        val cur = activeProject ?: return@OneTapProduceScreen
+                        val cur = activeProject ?: return@Real3DProduceScreen
                         val updatedProj = cur.copy(
+                            qaSheetUrl = res.qaSheetUrl.ifBlank { cur.qaSheetUrl },
                             videoDownloadUrl = res.videoDownloadUrl.ifBlank { cur.videoDownloadUrl },
                             thumbnailPreviewUrl = res.thumbnailPreviewUrl.ifBlank { cur.thumbnailPreviewUrl },
                             audioDownloadUrl = res.audioDownloadUrl.ifBlank { cur.audioDownloadUrl },
                             audioTimeline = res.audioTimeline.ifEmpty { cur.audioTimeline },
-                            renderSummary = res.summary,
+                            assetsManifestJson = res.assetsManifestJson.ifBlank { cur.assetsManifestJson },
+                            sketchfabCredits = res.sketchfabCredits.ifEmpty { cur.sketchfabCredits },
+                            renderSummary = res.summary.ifBlank { cur.renderSummary },
                             renderSyncedAtMs = res.syncedAtMs
                         )
                         val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }

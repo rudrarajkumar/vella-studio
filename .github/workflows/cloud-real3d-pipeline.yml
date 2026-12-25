@@ -1,0 +1,123 @@
+name: Vella Studio Real 3D GPU Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: 'Project ID inside projects/<id>/'
+        required: true
+      stage:
+        description: 'scout_assets, qa_sheet, or render_mp4'
+        required: false
+        default: 'scout_assets'
+      voice:
+        description: 'Narrator voice ID'
+        required: false
+        default: 'bm_george'
+      quality:
+        description: '720p or 1080p'
+        required: false
+        default: '720p'
+      motion_fps:
+        description: '4, 8, or 12'
+        required: false
+        default: '4'
+      max_scenes:
+        description: '5 for fast test, 60 for all'
+        required: false
+        default: '5'
+
+concurrency:
+  group: real3d-${{ inputs.project_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  real3d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Step 1 — Scout Real Sketchfab 3D Models & Dual-Voice Audio
+        if: inputs.stage == 'scout_assets'
+        env:
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install --quiet numpy soundfile edge-tts
+          pip install --quiet kokoro-onnx || true
+          mkdir -p out_real3d
+          python3 cloud/sketchfab_scout.py \
+            --script "projects/${{ inputs.project_id }}/script.json" \
+            --out-manifest "projects/${{ inputs.project_id }}/assets_manifest.json"
+          cp "projects/${{ inputs.project_id }}/assets_manifest.json" "out_real3d/assets_manifest.json"
+          python3 cloud/fetch_kokoro.py
+          python3 cloud/audio_engine.py \
+            --script "projects/${{ inputs.project_id }}/script.json" \
+            --out-dir "out_real3d" \
+            --voice "${{ inputs.voice }}"
+          python3 - <<'PY_REP'
+          import json
+          m = json.load(open("out_real3d/assets_manifest.json"))
+          t = json.load(open("out_real3d/audio_timeline.json"))
+          mc = m.get("count", 0)
+          sc = len(t.get("scenes", []))
+          eng = t.get("engine", "TTS")
+          rep = {
+              "hasQaSheet": False,
+              "hasVideo": False,
+              "hasThumbnail": False,
+              "hasAudio": True,
+              "summary": f"Step 1 Ready: {mc} Sketchfab 3D models + {sc} timed voice beats ({eng})",
+          }
+          json.dump(rep, open("out_real3d/render_report.json", "w"), indent=2)
+          PY_REP
+          git config user.name "Vella Studio Bot"
+          git config user.email "bot@vella.studio"
+          git add "projects/${{ inputs.project_id }}/assets_manifest.json"
+          git diff --cached --quiet || (git commit -m "Scout Sketchfab 3D models for ${{ inputs.project_id }}" && git pull --rebase origin main && git push)
+
+      - name: Kaggle Cloud GPU Real 3D Render (Blender 4.2 Cycles CUDA)
+        if: inputs.stage == 'qa_sheet' || inputs.stage == 'render_mp4'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+        run: |
+          pip install --upgrade --quiet kaggle six
+          python3 cloud/dispatch_real3d_kaggle.py \
+            "${{ inputs.project_id }}" \
+            "${{ inputs.stage }}" \
+            "${{ inputs.quality }}" \
+            "${{ inputs.motion_fps }}" \
+            "${{ inputs.max_scenes }}" \
+            "out_real3d"
+
+      - name: Publish Real 3D Outputs to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="real3d-${{ inputs.project_id }}"
+          FILES=()
+          for f in out_real3d/render_report.json out_real3d/assets_manifest.json out_real3d/qa_contact_sheet.png out_real3d/thumbnail_preview.png out_real3d/final_video.mp4 out_real3d/narration.mp3 out_real3d/audio_timeline.json out_real3d/subtitles.srt; do
+            if [ -f "$f" ]; then
+              FILES+=("$f")
+            fi
+          done
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No Real 3D outputs found."
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "Vella Real3D ${{ inputs.project_id }}" --notes "Real 3D Sketchfab + Kaggle GPU Render"
+          fi

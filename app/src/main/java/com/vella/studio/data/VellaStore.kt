@@ -265,6 +265,9 @@ object VellaStore {
                     .put("sources", JSONArray(p.sources))
                     .put("hookSummary", p.hookSummary)
                     .put("sceneBlueprintJson", p.sceneBlueprintJson)
+                    .put("directScriptPy", p.directScriptPy)
+                    .put("assetsManifestJson", p.assetsManifestJson)
+                    .put("sketchfabCredits", JSONArray(p.sketchfabCredits))
                     .put("qaSheetUrl", p.qaSheetUrl)
                     .put("videoDownloadUrl", p.videoDownloadUrl)
                     .put("thumbnailPreviewUrl", p.thumbnailPreviewUrl)
@@ -287,6 +290,8 @@ object VellaStore {
                 val hooks = (0 until hooksArr.length()).map { hooksArr.optString(it) }.filter { it.isNotBlank() }
                 val srcArr = o.optJSONArray("sources") ?: JSONArray()
                 val sources = (0 until srcArr.length()).map { srcArr.optString(it) }.filter { it.isNotBlank() }
+                val sfArr = o.optJSONArray("sketchfabCredits") ?: JSONArray()
+                val sfCredits = (0 until sfArr.length()).map { sfArr.optString(it) }.filter { it.isNotBlank() }
                 val sArr = o.optJSONArray("scenes") ?: JSONArray()
                 val scenes = (0 until sArr.length()).mapNotNull { j ->
                     val s = sArr.optJSONObject(j) ?: return@mapNotNull null
@@ -341,6 +346,9 @@ object VellaStore {
                     sources = sources,
                     hookSummary = o.optString("hookSummary", ""),
                     sceneBlueprintJson = o.optString("sceneBlueprintJson", ""),
+                    directScriptPy = o.optString("directScriptPy", ""),
+                    assetsManifestJson = o.optString("assetsManifestJson", ""),
+                    sketchfabCredits = sfCredits,
                     qaSheetUrl = o.optString("qaSheetUrl", ""),
                     videoDownloadUrl = o.optString("videoDownloadUrl", ""),
                     thumbnailPreviewUrl = o.optString("thumbnailPreviewUrl", ""),

@@ -106,7 +106,7 @@ fun AutoScriptTabScreen(
         item {
             Text("1-Tap AI Scriptwriter", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Text(
-                "Uses verified active Free-Tier Gemini API (Hydrogen / 3.8 Flash) for instant 1-tap scripts, plus Gemini Pro App Mode for flagship scripts.",
+                "Uses verified active Free-Tier Gemini API for instant scripts, plus Gemini Pro App Mode for flagship scripts.",
                 color = VellaColors.TextMuted,
                 fontSize = 12.5.sp
             )
@@ -139,27 +139,21 @@ fun AutoScriptTabScreen(
                         selectedTrend != null -> {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                                 Text("Rising Trend:", color = VellaColors.Emerald, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                    Text("Type Own Idea", fontSize = 12.sp)
-                                }
+                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("Type Own Idea", fontSize = 12.sp) }
                             }
                             Text(selectedTrend.suggestedTitle, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
                         selectedBlueprint != null -> {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                                 Text("All-IQ Blueprint:", color = VellaColors.Emerald, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                    Text("Type Own Idea", fontSize = 12.sp)
-                                }
+                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("Type Own Idea", fontSize = 12.sp) }
                             }
                             Text(selectedBlueprint.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
                         selectedOutlier != null -> {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                                 Text("Breakout Seed (${selectedOutlier.outlierScore}x):", color = VellaColors.Emerald, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                    Text("Type Own Idea", fontSize = 12.sp)
-                                }
+                                TextButton(onClick = onClearSelection, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("Type Own Idea", fontSize = 12.sp) }
                             }
                             Text(selectedOutlier.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
@@ -206,7 +200,7 @@ fun AutoScriptTabScreen(
                                     )
                                     parsed.onSuccess { proj ->
                                         onProjectImported(proj)
-                                        genStatus = "Generated ${proj.scenes.size} scenes via $modelMeta! Ready to make video."
+                                        genStatus = "Generated ${proj.scenes.size} scenes via $modelMeta! Ready for Real 3D."
                                     }.onFailure { err ->
                                         genError = "Script parse error: ${err.message}"
                                         genStatus = ""
@@ -315,7 +309,7 @@ fun AutoScriptTabScreen(
                             ) {
                                 Icon(Icons.Rounded.Movie, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Make Full Video ->", fontWeight = FontWeight.ExtraBold)
+                                Text("Open Real 3D Studio ->", fontWeight = FontWeight.ExtraBold)
                             }
                             OutlinedButton(
                                 onClick = {
@@ -372,11 +366,12 @@ fun AutoScriptTabScreen(
 }
 
 @Composable
-fun OneTapProduceScreen(
+fun Real3DProduceScreen(
     project: VellaProject?,
     channelSnapshot: ChannelSnapshot?,
     settings: StudioSettings,
     onUpdateVoice: (String) -> Unit,
+    onSaveDirectScript: (String) -> Unit,
     onRenderSynced: (RenderSyncResult) -> Unit,
     onGoToStudio: () -> Unit
 ) {
@@ -386,21 +381,29 @@ fun OneTapProduceScreen(
 
     if (project == null) {
         Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-            Text("Generate a script in the Script tab first.", color = VellaColors.TextMuted, fontSize = 14.sp)
+            Text("Generate or import a script in the Script tab first.", color = VellaColors.TextMuted, fontSize = 14.sp)
         }
         return
     }
 
     var quality by remember { mutableStateOf("720p") }
-    var isRunning by remember { mutableStateOf(false) }
+    var motionFps by remember { mutableStateOf("4") }
+    var maxScenes by remember { mutableIntStateOf(5) }
+    var isDispatching by remember { mutableStateOf(false) }
     var isPolling by remember { mutableStateOf(false) }
     var prevRunId by remember { mutableLongStateOf(0L) }
+    var pollStartedMs by remember { mutableLongStateOf(0L) }
     var statusMsg by remember { mutableStateOf("") }
     var errorMsg by remember { mutableStateOf("") }
+    var qaBitmap by remember(project.id) { mutableStateOf<ImageBitmap?>(null) }
     var thumbBitmap by remember(project.id) { mutableStateOf<ImageBitmap?>(null) }
     var isPlayingAudio by remember { mutableStateOf(false) }
     var isPreparingAudio by remember { mutableStateOf(false) }
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+
+    val scoutedAssets = remember(project.assetsManifestJson) {
+        PromptBridge.parseScoutedAssetKeys(project.assetsManifestJson)
+    }
 
     fun releasePlayer() {
         runCatching { mediaPlayer?.stop() }
@@ -411,6 +414,18 @@ fun OneTapProduceScreen(
     }
 
     DisposableEffect(project.id) { onDispose { releasePlayer() } }
+
+    LaunchedEffect(project.qaSheetUrl, project.renderSyncedAtMs) {
+        if (project.qaSheetUrl.isNotBlank()) {
+            val bytes = GitHubCloudClient.downloadBytes(project.qaSheetUrl)
+            if (bytes != null) {
+                val bmp = withContext(Dispatchers.Default) {
+                    runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+                }
+                if (bmp != null) qaBitmap = bmp
+            }
+        }
+    }
 
     LaunchedEffect(project.thumbnailPreviewUrl, project.renderSyncedAtMs) {
         if (project.thumbnailPreviewUrl.isNotBlank()) {
@@ -424,27 +439,28 @@ fun OneTapProduceScreen(
         }
     }
 
-    // Auto-poll strictly for a NEW run (run.runId > prevRunId) up to 30 mins
     LaunchedEffect(isPolling, project.id, prevRunId) {
         if (!isPolling) return@LaunchedEffect
-        delay(8_000)
+        delay(7_000)
         var finished = false
-        for (tick in 1..120) {
-            val run = GitHubCloudClient.fetchLatestCinemaRun(settings.githubRepo, settings.githubToken)
+        for (tick in 1..240) {
+            val minsElapsed = ((System.currentTimeMillis() - pollStartedMs) / 60_000L).coerceAtLeast(0L)
+            val run = GitHubCloudClient.fetchLatestReal3DRun(settings.githubRepo, settings.githubToken)
             if (run == null || run.runId <= prevRunId) {
-                statusMsg = "Waiting for GitHub Actions to start new job... (${tick}/120)"
+                statusMsg = "Queued on GitHub Actions... (${minsElapsed}m elapsed)"
             } else {
-                statusMsg = "Cloud Run #${run.runId}: ${run.status} ${run.conclusion.ifBlank { "" }} (${tick}/120)"
+                val stepTxt = run.activeStep.ifBlank { run.status }
+                statusMsg = "Run #${run.runId} • $stepTxt (${minsElapsed}m elapsed)"
                 if (run.status == "completed") {
                     finished = true
                     delay(3_000)
-                    val res = GitHubCloudClient.fetchFullVideoResult(settings.githubRepo, project.id)
+                    val res = GitHubCloudClient.fetchReal3DResult(settings.githubRepo, project.id)
                     if (res != null) {
                         onRenderSynced(res)
-                        statusMsg = if (run.conclusion == "success") "VIDEO READY! ${res.summary}" else "Partial output saved (${run.conclusion}): ${res.summary}"
+                        statusMsg = if (run.conclusion == "success") "DONE! ${res.summary}" else "Run ended (${run.conclusion}) — partial output synced."
                     }
                     if (run.conclusion != "success") {
-                        errorMsg = "Cloud build ended with: ${run.conclusion}. Tap Refresh Result for any saved partial audio/thumbnail."
+                        errorMsg = "Cloud job ended with: ${run.conclusion}. Open GitHub Actions Run #${run.runId} to inspect logs."
                     }
                     break
                 }
@@ -452,9 +468,37 @@ fun OneTapProduceScreen(
             delay(15_000)
         }
         if (!finished) {
-            statusMsg = "Still rendering in cloud — you can close the app and tap Refresh Result later!"
+            statusMsg = "Still running on Kaggle Cloud GPU — you can close the app and tap Sync later."
         }
         isPolling = false
+    }
+
+    fun dispatchStage(stage: String, customPy: String = project.directScriptPy, sceneCap: Int = maxScenes) {
+        scope.launch {
+            isDispatching = true
+            errorMsg = ""
+            statusMsg = "Uploading to cloud & dispatching $stage..."
+            prevRunId = GitHubCloudClient.fetchLatestReal3DRun(settings.githubRepo, settings.githubToken)?.runId ?: 0L
+            pollStartedMs = System.currentTimeMillis()
+            val res = GitHubCloudClient.triggerReal3DStage(
+                repo = settings.githubRepo,
+                token = settings.githubToken,
+                project = project,
+                stage = stage,
+                quality = quality,
+                motionFps = motionFps,
+                maxScenes = sceneCap,
+                directScriptPy = customPy
+            )
+            res.onSuccess {
+                statusMsg = it
+                isPolling = true
+            }.onFailure {
+                errorMsg = it.message ?: "Dispatch failed"
+                statusMsg = ""
+            }
+            isDispatching = false
+        }
     }
 
     val voices = remember {
@@ -472,9 +516,9 @@ fun OneTapProduceScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Text("One-Tap Cinema Video Studio", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Real 3D Cloud Studio", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Text(
-                "One button builds Dual-Voice Audio + Cinema 2.5D Visuals + HUD/Bubbles/Captions + SFX + Thumbnail + Finished MP4 (~15–22 min for 10m video).",
+                "Sketchfab CC BY 3D Models + Gemini Neon Choreography + Kaggle Cloud GPU (Cycles CUDA) Visual QA -> Final MP4.",
                 color = VellaColors.TextMuted,
                 fontSize = 12.5.sp
             )
@@ -490,11 +534,86 @@ fun OneTapProduceScreen(
                 ) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.Rounded.Key, null, tint = VellaColors.Gold)
-                        Text(
-                            "GitHub token not loaded yet. Tap here -> Studio -> Restore Config -> pick vella_config.json.",
-                            color = Color.White,
-                            fontSize = 12.sp
-                        )
+                        Text("Tap here -> Studio -> Restore Config (vella_config.json) to load your GitHub Token.", color = Color.White, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+
+        item {
+            Surface(shape = RoundedCornerShape(14.dp), color = VellaColors.SurfaceAlt, border = BorderStroke(1.dp, VellaColors.Border)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                        Text(project.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        TextButton(
+                            onClick = {
+                                scope.launch {
+                                    errorMsg = ""
+                                    val run = GitHubCloudClient.fetchLatestReal3DRun(settings.githubRepo, settings.githubToken)
+                                    val res = GitHubCloudClient.fetchReal3DResult(settings.githubRepo, project.id)
+                                    if (res != null) {
+                                        onRenderSynced(res)
+                                        statusMsg = "Synced! ${res.summary}"
+                                    } else if (run != null) {
+                                        statusMsg = "Run #${run.runId}: ${run.activeStep.ifBlank { run.status }} ${run.conclusion}".trim()
+                                    } else {
+                                        statusMsg = "Ready — start with Step 1 below."
+                                    }
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        ) {
+                            Icon(Icons.Rounded.Refresh, null, tint = VellaColors.Emerald, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Sync", color = VellaColors.Emerald, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Text(
+                        "${project.scenes.size} scenes • ${scoutedAssets.size} Sketchfab 3D models • ${project.audioTimeline.size} timed voice beats",
+                        color = VellaColors.TextMuted,
+                        fontSize = 11.5.sp
+                    )
+                    if (statusMsg.isNotBlank()) Text(statusMsg, color = VellaColors.Emerald, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    if (errorMsg.isNotBlank()) Text(errorMsg, color = VellaColors.Danger, fontSize = 12.sp)
+                }
+            }
+        }
+
+        item {
+            Surface(shape = RoundedCornerShape(14.dp), color = VellaColors.Surface, border = BorderStroke(1.dp, if (scoutedAssets.isEmpty()) VellaColors.Emerald.copy(alpha = 0.7f) else VellaColors.Border)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                        Text("Step 1 • Scout Sketchfab 3D + Voice", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Surface(shape = CircleShape, color = if (scoutedAssets.isNotEmpty()) VellaColors.EmeraldSoft else VellaColors.SurfaceAlt) {
+                            Text(if (scoutedAssets.isNotEmpty()) "${scoutedAssets.size} MODELS" else "NEXT", color = if (scoutedAssets.isNotEmpty()) VellaColors.Emerald else VellaColors.Gold, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp))
+                        }
+                    }
+                    voices.forEach { (id, label) ->
+                        val sel = project.voiceId == id
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                                .background(if (sel) VellaColors.EmeraldSoft else Color.Transparent)
+                                .clickable { onUpdateVoice(id) }
+                                .padding(horizontal = 8.dp, vertical = 6.dp)
+                        ) {
+                            Icon(if (sel) Icons.Rounded.CheckCircle else Icons.Rounded.GraphicEq, null, tint = if (sel) VellaColors.Emerald else VellaColors.TextMuted, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(label, color = Color.White, fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                        }
+                    }
+                    Button(
+                        onClick = { dispatchStage("scout_assets", sceneCap = 60) },
+                        enabled = !isDispatching && !isPolling,
+                        colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.Search, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Run Step 1: Scout Real 3D Models + Voice", fontWeight = FontWeight.ExtraBold)
+                    }
+                    if (scoutedAssets.isNotEmpty()) {
+                        Text("Matched: " + scoutedAssets.take(6).joinToString(" • ") { it.second }, color = VellaColors.Gold, fontSize = 11.sp)
                     }
                 }
             }
@@ -502,110 +621,175 @@ fun OneTapProduceScreen(
 
         item {
             Surface(shape = RoundedCornerShape(14.dp), color = VellaColors.Surface, border = BorderStroke(1.dp, VellaColors.Border)) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(project.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                        Text("Step 2 • Gemini Neon 3D Scene Code", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Surface(shape = CircleShape, color = if (project.directScriptPy.isNotBlank()) VellaColors.EmeraldSoft else VellaColors.SurfaceAlt) {
+                            Text(if (project.directScriptPy.isNotBlank()) "READY" else "NEEDED", color = if (project.directScriptPy.isNotBlank()) VellaColors.Emerald else VellaColors.Gold, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp))
+                        }
+                    }
                     Text(
-                        "${project.scenes.size} scenes • Mode: ${project.visualMode} • Engine: ${if (settings.renderBackend == "kaggle_dual_t4") "Kaggle T4 GPU (DreamShaper XL) -> GitHub fallback" else "GitHub Actions Cloud"}",
+                        "Copy the prompt into Gemini Neon so it directs every camera move & Sketchfab 3D model, then paste the Python code back—or tap Auto-Starter.",
                         color = VellaColors.TextMuted,
-                        fontSize = 11.5.sp
+                        fontSize = 12.sp
                     )
-
-                    Text("Narrator Voice (Character lines auto-paired):", color = VellaColors.TextMuted, fontSize = 12.sp)
-                    voices.forEach { (id, label) ->
-                        val sel = project.voiceId == id
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (sel) VellaColors.EmeraldSoft else Color.Transparent)
-                                .clickable { onUpdateVoice(id) }
-                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Button(
+                            onClick = {
+                                val prompt = PromptBridge.buildNeon3DDirectorPrompt(project)
+                                clipboard.setText(AnnotatedString(prompt))
+                                Toast.makeText(context, "Copied! Paste into Gemini Neon to write direct_scenes.py.", Toast.LENGTH_LONG).show()
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
+                            modifier = Modifier.weight(1f)
                         ) {
-                            Icon(if (sel) Icons.Rounded.CheckCircle else Icons.Rounded.GraphicEq, null, tint = if (sel) VellaColors.Emerald else VellaColors.TextMuted, modifier = Modifier.size(17.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(label, color = Color.White, fontSize = 12.5.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                            Icon(Icons.Rounded.ContentCopy, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("Copy Neon Prompt", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val starter = PromptBridge.buildStarterDirectScriptPy(project)
+                                onSaveDirectScript(starter)
+                                Toast.makeText(context, "Starter real-3D script built using your Sketchfab models!", Toast.LENGTH_SHORT).show()
+                            },
+                            border = BorderStroke(1.dp, VellaColors.Border),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Rounded.AutoAwesome, null, tint = VellaColors.Gold, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("Auto-Starter", color = Color.White, fontSize = 12.sp)
                         }
                     }
-
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Quality:", color = VellaColors.TextMuted, fontSize = 12.sp)
-                        listOf("720p" to "720p Fast", "1080p" to "1080p Cinema").forEach { (q, lbl) ->
-                            val sel = quality == q
-                            Surface(
-                                shape = CircleShape,
-                                color = if (sel) VellaColors.Emerald else VellaColors.SurfaceAlt,
-                                modifier = Modifier.clickable { quality = q }
-                            ) {
-                                Text(lbl, color = if (sel) Color.Black else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
-                            }
-                        }
-                    }
-
-                    Button(
+                    OutlinedButton(
                         onClick = {
-                            scope.launch {
-                                isRunning = true
-                                errorMsg = ""
-                                statusMsg = "Snapshotting queue & uploading script..."
-                                prevRunId = GitHubCloudClient.fetchLatestCinemaRun(settings.githubRepo, settings.githubToken)?.runId ?: 0L
-                                val res = GitHubCloudClient.uploadAndTriggerFullCinemaVideo(
-                                    repo = settings.githubRepo,
-                                    token = settings.githubToken,
-                                    project = project,
-                                    backend = settings.renderBackend,
-                                    quality = quality
-                                )
-                                res.onSuccess {
-                                    statusMsg = it
-                                    isPolling = true
-                                }.onFailure {
-                                    errorMsg = it.message ?: "Dispatch failed"
-                                    statusMsg = ""
+                            val clip = clipboard.getText()?.text.orEmpty()
+                            if (clip.isNotBlank()) {
+                                val clean = PromptBridge.cleanPythonFromLlm(clip)
+                                if ("def build_scene" in clean) {
+                                    onSaveDirectScript(clean)
+                                    errorMsg = ""
+                                    Toast.makeText(context, "Loaded Gemini Neon direct_scenes.py (${clean.length} chars)!", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    errorMsg = "Clipboard didn't contain 'def build_scene(...)'. Make sure you copied Gemini Neon's Python code."
                                 }
-                                isRunning = false
+                            } else {
+                                errorMsg = "Clipboard is empty — copy Gemini Neon's Python response first."
                             }
                         },
-                        enabled = !isRunning && !isPolling,
-                        colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
-                        modifier = Modifier.fillMaxWidth().height(52.dp)
+                        border = BorderStroke(1.dp, VellaColors.Emerald.copy(alpha = 0.6f)),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (isRunning || isPolling) {
+                        Icon(Icons.Rounded.ContentPaste, null, tint = VellaColors.Emerald, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Paste Gemini Neon direct_scenes.py", color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+
+        item {
+            Surface(shape = RoundedCornerShape(14.dp), color = VellaColors.Surface, border = BorderStroke(1.dp, VellaColors.Border)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("Step 3 • Kaggle Cloud GPU Visual QA Gate", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Renders 1 real CUDA GPU preview frame per scene (~4-7 min) so Gemini Neon can inspect and fix any bad shots before final render.",
+                        color = VellaColors.TextMuted,
+                        fontSize = 12.sp
+                    )
+                    Button(
+                        onClick = {
+                            val py = project.directScriptPy.ifBlank {
+                                PromptBridge.buildStarterDirectScriptPy(project).also(onSaveDirectScript)
+                            }
+                            dispatchStage("qa_sheet", py, sceneCap = 60)
+                        },
+                        enabled = !isDispatching && !isPolling,
+                        colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.GridView, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Render GPU Visual QA Sheet (All Scenes)", fontWeight = FontWeight.ExtraBold)
+                    }
+                    if (qaBitmap != null) {
+                        Image(
+                            bitmap = qaBitmap!!,
+                            contentDescription = "GPU Visual QA Sheet",
+                            contentScale = ContentScale.FillWidth,
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                onClick = { enqueueDownloadFile(context, project.qaSheetUrl, "VellaQA_${project.id}.png", "image/png") },
+                                border = BorderStroke(1.dp, VellaColors.Border),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("1. Save QA PNG", color = VellaColors.Emerald, fontSize = 12.sp) }
+                            OutlinedButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(PromptBridge.buildNeonVisionQaPrompt(project)))
+                                    Toast.makeText(context, "Copied! Attach QA PNG + prompt in Gemini Neon.", Toast.LENGTH_LONG).show()
+                                },
+                                border = BorderStroke(1.dp, VellaColors.Border),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("2. Copy QA Fix Prompt", color = Color.White, fontSize = 12.sp) }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Surface(shape = RoundedCornerShape(14.dp), color = VellaColors.Surface, border = BorderStroke(1.dp, VellaColors.Border)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("Step 4 • Render Final GPU 3D MP4", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Batch:", color = VellaColors.TextMuted, fontSize = 12.sp)
+                        listOf(5 to "First 5 (Fast Test)", 60 to "All Scenes").forEach { (cnt, lbl) ->
+                            val sel = maxScenes == cnt
+                            Surface(shape = CircleShape, color = if (sel) VellaColors.Emerald else VellaColors.SurfaceAlt, modifier = Modifier.clickable { maxScenes = cnt }) {
+                                Text(lbl, color = if (sel) Color.Black else Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp))
+                            }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Res:", color = VellaColors.TextMuted, fontSize = 12.sp)
+                        listOf("720p", "1080p").forEach { q ->
+                            val sel = quality == q
+                            Surface(shape = CircleShape, color = if (sel) VellaColors.Emerald else VellaColors.SurfaceAlt, modifier = Modifier.clickable { quality = q }) {
+                                Text(q, color = if (sel) Color.Black else Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                            }
+                        }
+                        Spacer(Modifier.width(4.dp))
+                        Text("FPS:", color = VellaColors.TextMuted, fontSize = 12.sp)
+                        listOf("4" to "4 (Fast)", "8" to "8", "12" to "12").forEach { (fps, lbl) ->
+                            val sel = motionFps == fps
+                            Surface(shape = CircleShape, color = if (sel) VellaColors.Emerald else VellaColors.SurfaceAlt, modifier = Modifier.clickable { motionFps = fps }) {
+                                Text(lbl, color = if (sel) Color.Black else Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                            }
+                        }
+                    }
+                    Button(
+                        onClick = {
+                            val py = project.directScriptPy.ifBlank {
+                                PromptBridge.buildStarterDirectScriptPy(project).also(onSaveDirectScript)
+                            }
+                            dispatchStage("render_mp4", py, sceneCap = maxScenes)
+                        },
+                        enabled = !isDispatching && !isPolling,
+                        colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
+                        modifier = Modifier.fillMaxWidth().height(50.dp)
+                    ) {
+                        if (isDispatching || isPolling) {
                             CircularProgressIndicator(strokeWidth = 2.dp, color = Color.Black, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Building Full Video in Cloud...", fontWeight = FontWeight.ExtraBold)
+                            Text("Rendering on Kaggle Cloud GPU...", fontWeight = FontWeight.ExtraBold)
                         } else {
                             Icon(Icons.Rounded.Movie, null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Generate Full Video (Audio + MP4)", fontWeight = FontWeight.ExtraBold)
+                            Text(if (maxScenes == 5) "Render 5-Scene Test 3D MP4" else "Render Full 3D MP4 (Kaggle GPU)", fontWeight = FontWeight.ExtraBold)
                         }
                     }
-
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                errorMsg = ""
-                                val res = GitHubCloudClient.fetchFullVideoResult(settings.githubRepo, project.id)
-                                if (res != null) {
-                                    onRenderSynced(res)
-                                    statusMsg = "Synced! ${res.summary}"
-                                } else {
-                                    val run = GitHubCloudClient.fetchLatestCinemaRun(settings.githubRepo, settings.githubToken)
-                                    statusMsg = run?.let { "Run #${it.runId}: ${it.status} ${it.conclusion}" }
-                                        ?: "No completed render found yet for ${project.id}."
-                                }
-                            }
-                        },
-                        border = BorderStroke(1.dp, VellaColors.Border),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Rounded.Refresh, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Refresh Result", color = Color.White, fontSize = 12.5.sp)
-                    }
-
-                    if (statusMsg.isNotBlank()) Text(statusMsg, color = VellaColors.Emerald, fontSize = 12.sp)
-                    if (errorMsg.isNotBlank()) Text(errorMsg, color = VellaColors.Danger, fontSize = 12.sp)
                 }
             }
         }
@@ -617,7 +801,7 @@ fun OneTapProduceScreen(
                 }
                 Surface(shape = RoundedCornerShape(14.dp), color = VellaColors.SurfaceAlt, border = BorderStroke(1.2.dp, VellaColors.Emerald)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Ready to Upload to YouTube", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Finished Real-3D Outputs", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                         if (project.renderSummary.isNotBlank()) Text(project.renderSummary, color = VellaColors.Emerald, fontSize = 12.sp)
                         if (thumbBitmap != null) {
                             Image(
@@ -629,13 +813,13 @@ fun OneTapProduceScreen(
                         }
                         if (project.videoDownloadUrl.isNotBlank()) {
                             Button(
-                                onClick = { enqueueDownloadFile(context, project.videoDownloadUrl, "Vella_${project.id}.mp4", "video/mp4") },
+                                onClick = { enqueueDownloadFile(context, project.videoDownloadUrl, "Vella3D_${project.id}.mp4", "video/mp4") },
                                 colors = ButtonDefaults.buttonColors(containerColor = VellaColors.Emerald, contentColor = Color.Black),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Icon(Icons.Rounded.FileDownload, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Download Finished MP4", fontWeight = FontWeight.ExtraBold)
+                                Text("Download Finished 3D MP4", fontWeight = FontWeight.ExtraBold)
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -644,12 +828,12 @@ fun OneTapProduceScreen(
                                     onClick = { enqueueDownloadFile(context, project.thumbnailPreviewUrl, "VellaThumb_${project.id}.png", "image/png") },
                                     border = BorderStroke(1.dp, VellaColors.Border),
                                     modifier = Modifier.weight(1f)
-                                ) { Text("Save Thumbnail", color = Color.White, fontSize = 12.sp) }
+                                ) { Text("Save Thumb", color = Color.White, fontSize = 12.sp) }
                             }
                             OutlinedButton(
                                 onClick = {
                                     clipboard.setText(AnnotatedString(ytDesc))
-                                    Toast.makeText(context, "YouTube description (with timed chapters) copied!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "YouTube Desc (with Sketchfab CC BY credits) copied!", Toast.LENGTH_SHORT).show()
                                 },
                                 border = BorderStroke(1.dp, VellaColors.Border),
                                 modifier = Modifier.weight(1f)
@@ -672,17 +856,9 @@ fun OneTapProduceScreen(
                                                         .build()
                                                 )
                                                 setDataSource(project.audioDownloadUrl)
-                                                setOnPreparedListener {
-                                                    isPreparingAudio = false
-                                                    it.start()
-                                                    isPlayingAudio = true
-                                                }
+                                                setOnPreparedListener { isPreparingAudio = false; it.start(); isPlayingAudio = true }
                                                 setOnCompletionListener { releasePlayer() }
-                                                setOnErrorListener { _, _, _ ->
-                                                    releasePlayer()
-                                                    Toast.makeText(context, "Audio playback error — retry shortly.", Toast.LENGTH_SHORT).show()
-                                                    true
-                                                }
+                                                setOnErrorListener { _, _, _ -> releasePlayer(); true }
                                                 prepareAsync()
                                             }
                                         }.onFailure { releasePlayer() }
@@ -693,14 +869,7 @@ fun OneTapProduceScreen(
                             ) {
                                 Icon(if (isPlayingAudio || isPreparingAudio) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, null, tint = Color.White)
                                 Spacer(Modifier.width(6.dp))
-                                Text(
-                                    when {
-                                        isPreparingAudio -> "Loading Voice..."
-                                        isPlayingAudio -> "Stop Voice Preview"
-                                        else -> "Preview Dual-Voice Narration"
-                                    },
-                                    color = Color.White
-                                )
+                                Text(if (isPreparingAudio) "Loading Voice..." else if (isPlayingAudio) "Stop Voice Preview" else "Preview Dual-Voice Narration", color = Color.White)
                             }
                         }
                     }
@@ -730,7 +899,6 @@ fun CleanSettingsTabScreen(
     var geminiKey by remember(settings.geminiApiKey) { mutableStateOf(settings.geminiApiKey) }
     var showToken by remember { mutableStateOf(false) }
     var showGemini by remember { mutableStateOf(false) }
-    var backend by remember(settings.renderBackend) { mutableStateOf(settings.renderBackend) }
     var visualMode by remember(settings.visualMode) { mutableStateOf(settings.visualMode) }
     var note by remember { mutableStateOf("") }
     var isTestingKey by remember { mutableStateOf(false) }
@@ -743,7 +911,7 @@ fun CleanSettingsTabScreen(
         item {
             Text("Vella Studio Setup & Keys", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Text(
-                "All keys stay strictly on your tablet (never uploaded to GitHub). Tap 'Restore Config' to load Download/Pad6_APKs/vella_config.json in 1 tap.",
+                "GitHub/Gemini keys stay strictly on your tablet; Kaggle & Sketchfab tokens live safely inside GitHub Encrypted Secrets.",
                 color = VellaColors.TextMuted,
                 fontSize = 12.5.sp
             )
@@ -831,16 +999,6 @@ fun CleanSettingsTabScreen(
                         }
                     }
 
-                    Text("Cloud Render Engine ($0):", color = VellaColors.TextMuted, fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("kaggle_dual_t4" to "Kaggle T4 GPU (Best)", "github_parallel" to "GitHub CPU").forEach { (id, lbl) ->
-                            val sel = backend == id
-                            Surface(shape = CircleShape, color = if (sel) VellaColors.Emerald else VellaColors.SurfaceAlt, modifier = Modifier.clickable { backend = id }) {
-                                Text(lbl, color = if (sel) Color.Black else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-                            }
-                        }
-                    }
-
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
                             onClick = {
@@ -849,7 +1007,6 @@ fun CleanSettingsTabScreen(
                                         githubRepo = repo.trim(),
                                         githubToken = token.trim(),
                                         geminiApiKey = geminiKey.trim(),
-                                        renderBackend = backend,
                                         visualMode = visualMode
                                     )
                                 )
@@ -872,7 +1029,6 @@ fun CleanSettingsTabScreen(
                                                     githubRepo = repo.trim(),
                                                     githubToken = token.trim(),
                                                     geminiApiKey = geminiKey.trim(),
-                                                    renderBackend = backend,
                                                     visualMode = visualMode
                                                 )
                                             )
@@ -905,22 +1061,6 @@ fun CleanSettingsTabScreen(
                     if (note.isNotBlank()) {
                         Text(note, color = if (note.startsWith("Error")) VellaColors.Danger else VellaColors.Emerald, fontSize = 12.sp)
                     }
-                }
-            }
-        }
-
-        item {
-            Surface(shape = RoundedCornerShape(14.dp), color = VellaColors.SurfaceAlt, border = BorderStroke(1.dp, VellaColors.Border)) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Free Kaggle T4 GPU Unlock (Photoreal 3D Cinema + Chatterbox Voice)", color = VellaColors.Gold, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        "1. Create a free phone-verified account on kaggle.com (30 free GPU hrs/week).\n" +
-                            "2. Settings -> API -> Create New Token (gives username + key).\n" +
-                            "3. Add KAGGLE_USERNAME & KAGGLE_KEY in GitHub Repo -> Settings -> Secrets -> Actions.\n" +
-                            "Until then, Vella Studio automatically runs on free GitHub Actions so nothing breaks.",
-                        color = VellaColors.TextMuted,
-                        fontSize = 12.sp
-                    )
                 }
             }
         }

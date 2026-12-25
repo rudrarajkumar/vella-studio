@@ -99,6 +99,8 @@ data class RenderSyncResult(
     val qaSheetUrl: String,
     val videoDownloadUrl: String,
     val thumbnailPreviewUrl: String,
+    val audioDownloadUrl: String = "",
+    val audioTimeline: List<SceneAudioTiming> = emptyList(),
     val summary: String,
     val syncedAtMs: Long = System.currentTimeMillis()
 )
@@ -131,8 +133,9 @@ data class CloudRunInfo(
 data class StudioSettings(
     val githubRepo: String = "",
     val githubToken: String = "",
+    val geminiApiKey: String = "",
     val defaultVoice: String = "bm_george",
-    val renderBackend: String = "github_parallel",
+    val renderBackend: String = "kaggle_dual_t4",
     val visualMode: String = "hybrid_m2_m1",
     val channelBrandName: String = "Rulorium",
     val channelHandleOrUrl: String = ""

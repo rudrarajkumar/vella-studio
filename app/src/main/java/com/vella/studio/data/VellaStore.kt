@@ -22,18 +22,20 @@ object VellaStore {
         val o = JSONObject(raw)
         StudioSettings(
             githubRepo = o.optString("githubRepo", defaultRepo).ifBlank { defaultRepo },
-            githubToken = o.optString("githubToken", ""),
+            githubToken = o.optString("githubToken", "").trim(),
+            geminiApiKey = o.optString("geminiApiKey", "").trim(),
             defaultVoice = o.optString("defaultVoice", "bm_george"),
             renderBackend = o.optString("renderBackend", "kaggle_dual_t4"),
             visualMode = o.optString("visualMode", "hybrid_m2_m1"),
             channelBrandName = o.optString("channelBrandName", "Rulorium").ifBlank { "Rulorium" },
-            channelHandleOrUrl = o.optString("channelHandleOrUrl", "")
+            channelHandleOrUrl = o.optString("channelHandleOrUrl", "").trim()
         )
     }.getOrDefault(StudioSettings(githubRepo = defaultRepo))
 
     fun exportSettingsJson(s: StudioSettings): String = JSONObject()
         .put("githubRepo", s.githubRepo.trim())
         .put("githubToken", s.githubToken.trim())
+        .put("geminiApiKey", s.geminiApiKey.trim())
         .put("defaultVoice", s.defaultVoice)
         .put("renderBackend", s.renderBackend)
         .put("visualMode", s.visualMode)

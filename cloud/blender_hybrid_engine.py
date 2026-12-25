@@ -105,7 +105,7 @@ def add_cyl(name, loc, radius, depth, mat, rot=(0, 0, 0), outline=False):
         add_toon_outline(o)
     return o
 
-def build_world_and_lights(mood: str, hdri_path: str, haze_density: float):
+def build_world_and_lights(mood: str, hdri_path: str, haze_density: float, enable_volumetrics: bool = True):
     scene = bpy.context.scene
     world = bpy.data.worlds.new("VellaWorld")
     scene.world = world
@@ -151,7 +151,7 @@ def build_world_and_lights(mood: str, hdri_path: str, haze_density: float):
     rim_obj.rotation_euler = (math.radians(-76), 0.0, 0.0)
 
     # Bounded atmospheric mist cube (NEVER on infinite World so Sun & HDRI never extinguish!)
-    if haze_density > 0.05 and mood != "cosmic_void":
+    if enable_volumetrics and haze_density > 0.05 and mood != "cosmic_void":
         fog_mat = bpy.data.materials.new("VellaMistCubeMat")
         fog_mat.use_nodes = True
         fnt = fog_mat.node_tree
@@ -461,7 +461,7 @@ def render_scene(sc: dict, manifest: dict, exact_dur_map: dict, out_dir: str, jo
     hq = str(sc.get("hdriQuery", "")).strip()
     hdri_path = (manifest.get("hdris") or {}).get(hq, "")
     outline = bool(sc.get("toonOutlines", True))
-    build_world_and_lights(str(sc.get("mood", "golden_haze")), hdri_path, float(sc.get("hazeDensity", 0.4)))
+    build_world_and_lights(str(sc.get("mood", "golden_haze")), hdri_path, float(sc.get("hazeDensity", 0.4)), enable_volumetrics=(device == "gpu"))
     build_environment(str(sc.get("environment", "city_street")), outline)
 
     for obj_spec in sc.get("objects") or [{"type": "human_standing", "pos": [0, 0, 0], "scale": 1.0}]:

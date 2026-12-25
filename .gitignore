@@ -4,3 +4,5 @@ __pycache__/
 build/
 app/build/
 *.apk
+*.part
+vella_config.json

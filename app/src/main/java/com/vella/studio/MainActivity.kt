@@ -13,7 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -76,11 +76,8 @@ private fun VellaStudioApp() {
                 context.contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(VellaStore.exportSettingsJson(settings).toByteArray(Charsets.UTF_8))
                 }
-            }.onSuccess {
-                Toast.makeText(context, "Saved vella_config.json locally!", Toast.LENGTH_SHORT).show()
-            }.onFailure {
-                Toast.makeText(context, "Export failed: ${it.message}", Toast.LENGTH_SHORT).show()
-            }
+            }.onSuccess { Toast.makeText(context, "Saved vella_config.json locally!", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, "Export failed: ${it.message}", Toast.LENGTH_SHORT).show() }
         }
     }
 
@@ -93,11 +90,8 @@ private fun VellaStudioApp() {
                 val loaded = VellaStore.parseSettingsJson(raw, DEFAULT_GITHUB_REPO)
                 settings = loaded
                 VellaStore.saveSettings(context, loaded)
-            }.onSuccess {
-                Toast.makeText(context, "Config restored from local file!", Toast.LENGTH_SHORT).show()
-            }.onFailure {
-                Toast.makeText(context, "Restore failed: ${it.message}", Toast.LENGTH_SHORT).show()
-            }
+            }.onSuccess { Toast.makeText(context, "Config + Keys restored!", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, "Restore failed: ${it.message}", Toast.LENGTH_SHORT).show() }
         }
     }
 
@@ -127,7 +121,7 @@ private fun VellaStudioApp() {
         listOf(
             "Scout" to Icons.Rounded.Explore,
             "Script" to Icons.Rounded.EditNote,
-            "Produce" to Icons.Rounded.GraphicEq,
+            "Produce" to Icons.Rounded.Movie,
             "Channel" to Icons.Rounded.BarChart,
             "Studio" to Icons.Rounded.Settings
         )
@@ -219,7 +213,7 @@ private fun VellaStudioApp() {
                                 VellaStore.saveTrends(context, live)
                                 scoutNote = "Predicted ${live.size} upcoming viral angles!"
                             } else {
-                                scoutNote = "Could not fetch live RSS right now — check connection."
+                                scoutNote = "Could not fetch live RSS right now."
                             }
                             isScanning = false
                         }
@@ -229,49 +223,24 @@ private fun VellaStudioApp() {
                             isScanning = true
                             val cloudOut = YouTubeOutlierScout.fetchCloudDailyOutliers(settings.githubRepo)
                             val cloudTr = TrendAndChannelEngine.fetchCloudTrends(settings.githubRepo)
-                            if (cloudOut.isNotEmpty()) {
-                                outliers = cloudOut
-                                VellaStore.saveOutliers(context, cloudOut)
-                            }
-                            if (cloudTr.isNotEmpty()) {
-                                trends = cloudTr
-                                VellaStore.saveTrends(context, cloudTr)
-                            }
+                            if (cloudOut.isNotEmpty()) { outliers = cloudOut; VellaStore.saveOutliers(context, cloudOut) }
+                            if (cloudTr.isNotEmpty()) { trends = cloudTr; VellaStore.saveTrends(context, cloudTr) }
                             scoutNote = "Synced ${cloudOut.size} breakouts & ${cloudTr.size} cloud trends."
                             isScanning = false
                         }
                     },
-                    onUseTopic = { topic ->
-                        selectedBlueprint = null
-                        selectedTrend = null
-                        selectedOutlier = topic
-                        tab = 1
-                    },
-                    onUseTrend = { tr ->
-                        selectedBlueprint = null
-                        selectedOutlier = null
-                        selectedTrend = tr
-                        tab = 1
-                    },
-                    onUseBlueprint = { bp ->
-                        selectedOutlier = null
-                        selectedTrend = null
-                        selectedBlueprint = bp
-                        tab = 1
-                    }
+                    onUseTopic = { topic -> selectedBlueprint = null; selectedTrend = null; selectedOutlier = topic; tab = 1 },
+                    onUseTrend = { tr -> selectedBlueprint = null; selectedOutlier = null; selectedTrend = tr; tab = 1 },
+                    onUseBlueprint = { bp -> selectedOutlier = null; selectedTrend = null; selectedBlueprint = bp; tab = 1 }
                 )
-                1 -> ScriptBridgeTabScreen(
+                1 -> AutoScriptTabScreen(
                     selectedOutlier = selectedOutlier,
                     selectedBlueprint = selectedBlueprint,
                     selectedTrend = selectedTrend,
                     activeProject = activeProject,
                     channelSnapshot = channelSnapshot,
                     settings = settings,
-                    onClearSelection = {
-                        selectedOutlier = null
-                        selectedBlueprint = null
-                        selectedTrend = null
-                    },
+                    onClearSelection = { selectedOutlier = null; selectedBlueprint = null; selectedTrend = null },
                     onProjectImported = { proj ->
                         val updated = listOf(proj) + projects.filterNot { it.id == proj.id }
                         projects = updated
@@ -279,11 +248,9 @@ private fun VellaStudioApp() {
                         VellaStore.saveProjects(context, updated)
                     },
                     onSelectHook = { idx ->
-                        val cur = activeProject ?: return@ScriptBridgeTabScreen
-                        val hookText = cur.hooks.getOrNull(idx) ?: return@ScriptBridgeTabScreen
-                        val newScenes = cur.scenes.mapIndexed { i, sc ->
-                            if (i == 0) sc.copy(narration = hookText) else sc
-                        }
+                        val cur = activeProject ?: return@AutoScriptTabScreen
+                        val hookText = cur.hooks.getOrNull(idx) ?: return@AutoScriptTabScreen
+                        val newScenes = cur.scenes.mapIndexed { i, sc -> if (i == 0) sc.copy(narration = hookText) else sc }
                         val updatedProj = cur.copy(
                             selectedHookIndex = idx,
                             scenes = newScenes,
@@ -295,13 +262,15 @@ private fun VellaStudioApp() {
                         projects = updatedList
                         VellaStore.saveProjects(context, updatedList)
                     },
-                    onGoToAudio = { tab = 2 }
+                    onGoToProduce = { tab = 2 },
+                    onGoToStudio = { tab = 4 }
                 )
-                2 -> ProduceHubScreen(
+                2 -> OneTapProduceScreen(
                     project = activeProject,
+                    channelSnapshot = channelSnapshot,
                     settings = settings,
                     onUpdateVoice = { v ->
-                        val cur = activeProject ?: return@ProduceHubScreen
+                        val cur = activeProject ?: return@OneTapProduceScreen
                         val updatedProj = cur.copy(
                             voiceId = v,
                             rawScriptJson = PromptBridge.exportProjectScriptJson(
@@ -312,37 +281,21 @@ private fun VellaStudioApp() {
                         projects = updatedList
                         VellaStore.saveProjects(context, updatedList)
                     },
-                    onAudioFetched = { res ->
-                        val cur = activeProject ?: return@ProduceHubScreen
-                        val updatedProj = cur.copy(
-                            audioTimeline = res.timings,
-                            audioDownloadUrl = res.audioUrl,
-                            audioEngineUsed = res.engineUsed
-                        )
-                        val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
-                        projects = updatedList
-                        VellaStore.saveProjects(context, updatedList)
-                    },
-                    onBlueprintSaved = { bp ->
-                        val cur = activeProject ?: return@ProduceHubScreen
-                        val updatedProj = cur.copy(sceneBlueprintJson = bp)
-                        val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
-                        projects = updatedList
-                        VellaStore.saveProjects(context, updatedList)
-                    },
                     onRenderSynced = { res ->
-                        val cur = activeProject ?: return@ProduceHubScreen
+                        val cur = activeProject ?: return@OneTapProduceScreen
                         val updatedProj = cur.copy(
-                            qaSheetUrl = res.qaSheetUrl.ifBlank { cur.qaSheetUrl },
                             videoDownloadUrl = res.videoDownloadUrl.ifBlank { cur.videoDownloadUrl },
                             thumbnailPreviewUrl = res.thumbnailPreviewUrl.ifBlank { cur.thumbnailPreviewUrl },
+                            audioDownloadUrl = res.audioDownloadUrl.ifBlank { cur.audioDownloadUrl },
+                            audioTimeline = res.audioTimeline.ifEmpty { cur.audioTimeline },
                             renderSummary = res.summary,
                             renderSyncedAtMs = res.syncedAtMs
                         )
                         val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
                         projects = updatedList
                         VellaStore.saveProjects(context, updatedList)
-                    }
+                    },
+                    onGoToStudio = { tab = 4 }
                 )
                 3 -> ChannelTabScreen(
                     settings = settings,
@@ -359,20 +312,14 @@ private fun VellaStudioApp() {
                         VellaStore.saveChannelSnapshot(context, snap)
                     }
                 )
-                4 -> SettingsTabScreen(
+                4 -> CleanSettingsTabScreen(
                     settings = settings,
                     projects = projects,
                     activeProjectId = activeProject?.id,
-                    onSaveSettings = { s ->
-                        settings = s
-                        VellaStore.saveSettings(context, s)
-                    },
+                    onSaveSettings = { s -> settings = s; VellaStore.saveSettings(context, s) },
                     onExportConfig = { exportConfigLauncher.launch("vella_config.json") },
                     onImportConfig = { importConfigLauncher.launch(arrayOf("application/json", "*/*")) },
-                    onSelectProject = { p ->
-                        activeProjectId = p.id
-                        tab = 1
-                    },
+                    onSelectProject = { p -> activeProjectId = p.id; tab = 1 },
                     onDeleteProject = { id ->
                         val updated = projects.filterNot { it.id == id }
                         projects = updated

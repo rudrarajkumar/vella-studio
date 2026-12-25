@@ -1,0 +1,147 @@
+name: Vella Studio One-Tap Cinema Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: 'Project ID inside projects/<id>/script.json'
+        required: true
+      voice:
+        description: 'Primary Narrator Voice'
+        required: false
+        default: 'bm_george'
+      visual_mode:
+        description: 'hybrid_m2_m1, mode2_cinema, or mode1_toon'
+        required: false
+        default: 'hybrid_m2_m1'
+      backend:
+        description: 'kaggle_dual_t4 or github_parallel'
+        required: false
+        default: 'kaggle_dual_t4'
+      quality:
+        description: '720p or 1080p'
+        required: false
+        default: '720p'
+
+permissions:
+  contents: write
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Try Free Kaggle T4 GPU (DreamShaper XL + Dual-Voice)
+        id: kaggle_step
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ "${{ inputs.backend }}" = "kaggle_dual_t4" ] && [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; then
+            pip install --quiet kaggle
+            if python3 cloud/dispatch_cinema_kaggle.py "${{ inputs.project_id }}" "${{ inputs.voice }}" "${{ inputs.visual_mode }}" "${{ inputs.quality }}" "out_cinema"; then
+              echo "done=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "done=false" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Official Blender 4.2 LTS (Fast 1-Keyframe GitHub Fallback)
+        if: steps.kaggle_step.outputs.done != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-4.2-lts-linux-x64-v1
+
+      - name: Install Audio + Blender + FFmpeg Tools
+        if: steps.kaggle_step.outputs.done != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng libx11-6 libgomp1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libice6 libegl1 libgl1-mesa-dri xz-utils fonts-dejavu-core
+          pip install --quiet pillow numpy soundfile edge-tts
+          pip install --quiet kokoro-onnx || true
+          python3 cloud/install_blender.py
+
+      - name: Step 1 — Synthesize Dual-Voice Narration & Exact Timestamps
+        if: steps.kaggle_step.outputs.done != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf out_cinema && mkdir -p out_cinema
+          python3 cloud/fetch_kokoro.py
+          python3 cloud/audio_engine.py \
+            --script "projects/${{ inputs.project_id }}/script.json" \
+            --out-dir "out_cinema" \
+            --voice "${{ inputs.voice }}"
+
+      - name: Step 2 — Render 1 Fast 3D Keyframe Per Scene + Assemble Smooth 2.5D MP4
+        if: steps.kaggle_step.outputs.done != 'true'
+        run: |
+          python3 cloud/script_to_keyframes.py \
+            --script "projects/${{ inputs.project_id }}/script.json" \
+            --out-blueprint "auto_bp.json" \
+            --visual-mode "${{ inputs.visual_mode }}"
+          python3 cloud/asset_fetcher.py \
+            --blueprint "auto_bp.json" \
+            --cache-dir "cache_assets" \
+            --out-manifest "asset_manifest.json"
+          KW=960; KH=540; KS=8
+          if [ "${{ inputs.quality }}" = "1080p" ]; then
+            KW=1280; KH=720; KS=10
+          fi
+          ~/blender-lts/blender --background --factory-startup --python-exit-code 1 \
+            --python cloud/blender_hybrid_engine.py -- \
+            --blueprint "auto_bp.json" \
+            --manifest "asset_manifest.json" \
+            --out-dir "kf_raw" \
+            --job-mode "qa_sheet" \
+            --render-device cpu \
+            --width "$KW" --height "$KH" --samples "$KS" --max-scenes 60
+          mkdir -p kf_imgs
+          for d in kf_raw/scene_*; do
+            if [ -f "$d/qa_frame.png" ]; then
+              base=$(basename "$d")
+              cp "$d/qa_frame.png" "kf_imgs/${base}.png"
+            fi
+          done
+          python3 cloud/cinema_25d_engine.py \
+            --script "projects/${{ inputs.project_id }}/script.json" \
+            --timeline "out_cinema/audio_timeline.json" \
+            --audio-mp3 "out_cinema/narration.mp3" \
+            --imgs-dir "kf_imgs" \
+            --work-dir "work_25d" \
+            --out-dir "out_cinema" \
+            --gen-mode "existing_frames" \
+            --visual-mode "${{ inputs.visual_mode }}" \
+            --quality "${{ inputs.quality }}" \
+            --backend-label "github_blender4.2_25d"
+
+      - name: Publish Finished (or Partial) Outputs to GitHub Release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="cinema-${{ inputs.project_id }}"
+          if [ ! -f out_cinema/render_report.json ] && [ -f out_cinema/narration.mp3 ]; then
+            echo '{"hasVideo":false,"hasThumbnail":false,"hasAudio":true,"summary":"Partial audio saved (video step interrupted)"}' > out_cinema/render_report.json
+          fi
+          FILES=()
+          for f in out_cinema/render_report.json out_cinema/final_video.mp4 out_cinema/thumbnail_preview.png out_cinema/narration.mp3 out_cinema/audio_timeline.json out_cinema/subtitles.srt; do
+            if [ -f "$f" ]; then
+              FILES+=("$f")
+            fi
+          done
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No outputs to publish."
+            exit 0
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "Vella Cinema ${{ inputs.project_id }}" --notes "One-Tap Vella Studio Cinema Output"
+          fi

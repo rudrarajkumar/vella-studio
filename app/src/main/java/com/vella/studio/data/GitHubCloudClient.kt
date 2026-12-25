@@ -11,12 +11,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
-data class AudioSyncResult(
-    val timings: List<SceneAudioTiming>,
-    val audioUrl: String,
-    val engineUsed: String
-)
-
 object GitHubCloudClient {
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -25,14 +19,16 @@ object GitHubCloudClient {
 
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
-    suspend fun uploadScriptAndTriggerAudio(
+    suspend fun uploadAndTriggerFullCinemaVideo(
         repo: String,
         token: String,
-        project: VellaProject
+        project: VellaProject,
+        backend: String,
+        quality: String
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            require(repo.contains("/")) { "Set your GitHub repo (owner/vella-studio) in Studio tab." }
-            require(token.isNotBlank()) { "Add your GitHub Token in Studio tab (or Restore Config) first." }
+            require(repo.contains("/")) { "Set your GitHub repo in Studio tab first." }
+            require(token.isNotBlank()) { "Tap Studio -> Restore Config (vella_config.json) to load your GitHub Token first." }
 
             val scriptJson = PromptBridge.exportProjectScriptJson(
                 title = project.title,
@@ -43,7 +39,8 @@ object GitHubCloudClient {
                 visualMode = project.visualMode,
                 scenes = project.scenes
             )
-            putRepoFile(repo, token, "projects/${project.id}/script.json", scriptJson, "Add script.json for ${project.id}")
+            val enriched = JSONObject(scriptJson).put("mascotAnchor", project.mascotAnchor).toString(2)
+            putRepoFile(repo, token, "projects/${project.id}/script.json", enriched, "Queue full cinema video ${project.id}")
 
             val dispatchBody = JSONObject()
                 .put("ref", "main")
@@ -52,132 +49,80 @@ object GitHubCloudClient {
                     JSONObject()
                         .put("project_id", project.id)
                         .put("voice", project.voiceId)
-                        .put("speed", project.voiceSpeed.toString())
-                )
-            dispatchWorkflow(repo, token, "cloud-audio-pipeline.yml", dispatchBody)
-            "Dual-Voice Cloud Audio started for ${project.id}! Tap Check & Sync in ~1-2 mins."
-        }
-    }
-
-    suspend fun uploadBlueprintAndTriggerRender(
-        repo: String,
-        token: String,
-        project: VellaProject,
-        blueprintJson: String,
-        renderMode: String,
-        backend: String,
-        maxScenes: Int
-    ): Result<String> = withContext(Dispatchers.IO) {
-        runCatching {
-            require(repo.contains("/")) { "Set your GitHub repo in Studio tab." }
-            require(token.isNotBlank()) { "Add your GitHub Token in Studio tab (or Restore Config) first." }
-            require(blueprintJson.isNotBlank()) { "Load or Auto-Generate a Stage 2 3D Blueprint first." }
-
-            putRepoFile(
-                repo, token,
-                "projects/${project.id}/scene_blueprint.json",
-                blueprintJson,
-                "Update 3D scene_blueprint.json for ${project.id}"
-            )
-
-            val dispatchBody = JSONObject()
-                .put("ref", "main")
-                .put(
-                    "inputs",
-                    JSONObject()
-                        .put("project_id", project.id)
-                        .put("render_mode", renderMode)
+                        .put("visual_mode", project.visualMode)
                         .put("backend", backend)
-                        .put("max_scenes", maxScenes.toString())
+                        .put("quality", quality)
                 )
-            dispatchWorkflow(repo, token, "cloud-render-pipeline.yml", dispatchBody)
-            val label = when (renderMode) {
-                "qa_sheet" -> "4x4 Visual QA Contact Sheet"
-                "cinema_1080p" -> "Cinema 1080p Blender Render"
-                else -> "Preview 720p Blender Render"
-            }
-            "$label dispatched ($backend) for ${project.id}! Tap Sync Render Output in a few mins."
+            dispatchWorkflow(repo, token, "cloud-cinema-pipeline.yml", dispatchBody)
+            "Full Cinema Pipeline started for ${project.id}! Waiting for new cloud runner..."
         }
     }
 
     suspend fun triggerDailyScout(repo: String, token: String): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            require(repo.contains("/") && token.isNotBlank()) { "Configure GitHub repo & token in Studio tab first." }
+            require(repo.contains("/") && token.isNotBlank()) { "Tap Studio -> Restore Config to load your GitHub Token first." }
             dispatchWorkflow(repo, token, "daily-outlier-scout.yml", JSONObject().put("ref", "main"))
             "Cloud Breakout & Trend Radar triggered!"
         }
     }
 
-    suspend fun fetchLatestAudioRun(repo: String, token: String): CloudRunInfo? =
-        fetchLatestWorkflowRun(repo, token, "cloud-audio-pipeline.yml")
-
-    suspend fun fetchLatestRenderRun(repo: String, token: String): CloudRunInfo? =
-        fetchLatestWorkflowRun(repo, token, "cloud-render-pipeline.yml")
-
-    private suspend fun fetchLatestWorkflowRun(repo: String, token: String, workflowFile: String): CloudRunInfo? =
-        withContext(Dispatchers.IO) {
-            if (!repo.contains("/")) return@withContext null
-            runCatching {
-                val b = Request.Builder()
-                    .url("https://api.github.com/repos/$repo/actions/workflows/$workflowFile/runs?per_page=1")
-                    .header("Accept", "application/vnd.github+json")
-                if (token.isNotBlank()) b.header("Authorization", "Bearer $token")
-                http.newCall(b.build()).execute().use { resp ->
-                    if (!resp.isSuccessful) return@runCatching null
-                    val arr = JSONObject(resp.body?.string().orEmpty()).optJSONArray("workflow_runs") ?: return@runCatching null
-                    val r = arr.optJSONObject(0) ?: return@runCatching null
-                    CloudRunInfo(
-                        runId = r.optLong("id", 0L),
-                        status = r.optString("status", ""),
-                        conclusion = r.optString("conclusion", ""),
-                        htmlUrl = r.optString("html_url", "")
-                    )
-                }
-            }.getOrNull()
-        }
-
-    suspend fun fetchProjectAudioResult(repo: String, projectId: String): AudioSyncResult? = withContext(Dispatchers.IO) {
+    suspend fun fetchLatestCinemaRun(repo: String, token: String): CloudRunInfo? = withContext(Dispatchers.IO) {
         if (!repo.contains("/")) return@withContext null
-        val timelineUrl = "https://github.com/$repo/releases/download/audio-$projectId/audio_timeline.json"
-        val audioUrl = "https://github.com/$repo/releases/download/audio-$projectId/narration.mp3"
         runCatching {
-            val req = Request.Builder().url(timelineUrl).header("Cache-Control", "no-cache").build()
-            http.newCall(req).execute().use { resp ->
+            val b = Request.Builder()
+                .url("https://api.github.com/repos/$repo/actions/workflows/cloud-cinema-pipeline.yml/runs?per_page=1")
+                .header("Accept", "application/vnd.github+json")
+            if (token.isNotBlank()) b.header("Authorization", "Bearer $token")
+            http.newCall(b.build()).execute().use { resp ->
                 if (!resp.isSuccessful) return@runCatching null
-                val root = JSONObject(resp.body?.string().orEmpty())
-                val engine = root.optString("engine", "Cloud TTS")
-                val arr = root.optJSONArray("scenes") ?: JSONArray()
-                val timings = (0 until arr.length()).mapNotNull { i ->
-                    val s = arr.optJSONObject(i) ?: return@mapNotNull null
-                    SceneAudioTiming(
-                        sceneNumber = s.optInt("sceneNumber", i + 1),
-                        startMs = s.optLong("startMs", 0L),
-                        endMs = s.optLong("endMs", 0L),
-                        durationMs = s.optLong("durationMs", 0L)
-                    )
-                }
-                if (timings.isEmpty()) null else AudioSyncResult(timings, audioUrl, engine)
+                val arr = JSONObject(resp.body?.string().orEmpty()).optJSONArray("workflow_runs") ?: return@runCatching null
+                val r = arr.optJSONObject(0) ?: return@runCatching null
+                CloudRunInfo(
+                    runId = r.optLong("id", 0L),
+                    status = r.optString("status", ""),
+                    conclusion = r.optString("conclusion", ""),
+                    htmlUrl = r.optString("html_url", "")
+                )
             }
         }.getOrNull()
     }
 
-    suspend fun fetchProjectRenderResult(repo: String, projectId: String): RenderSyncResult? = withContext(Dispatchers.IO) {
+    suspend fun fetchFullVideoResult(repo: String, projectId: String): RenderSyncResult? = withContext(Dispatchers.IO) {
         if (!repo.contains("/")) return@withContext null
-        val base = "https://github.com/$repo/releases/download/render-$projectId"
-        val reportUrl = "$base/render_report.json"
+        val base = "https://github.com/$repo/releases/download/cinema-$projectId"
         runCatching {
-            val req = Request.Builder().url(reportUrl).header("Cache-Control", "no-cache").build()
+            val req = Request.Builder().url("$base/render_report.json").header("Cache-Control", "no-cache").build()
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@runCatching null
                 val root = JSONObject(resp.body?.string().orEmpty())
-                val hasQa = root.optBoolean("hasQaSheet", false)
                 val hasVid = root.optBoolean("hasVideo", false)
                 val hasThumb = root.optBoolean("hasThumbnail", false)
-                val summary = root.optString("summary", "Render synced")
+                val hasAudio = root.optBoolean("hasAudio", false)
+                val summary = root.optString("summary", "Cinema render complete")
+
+                val timings = runCatching {
+                    val tReq = Request.Builder().url("$base/audio_timeline.json").header("Cache-Control", "no-cache").build()
+                    http.newCall(tReq).execute().use { tr ->
+                        if (!tr.isSuccessful) return@runCatching emptyList()
+                        val arr = JSONObject(tr.body?.string().orEmpty()).optJSONArray("scenes") ?: JSONArray()
+                        (0 until arr.length()).mapNotNull { i ->
+                            val s = arr.optJSONObject(i) ?: return@mapNotNull null
+                            SceneAudioTiming(
+                                sceneNumber = s.optInt("sceneNumber", i + 1),
+                                startMs = s.optLong("startMs", 0L),
+                                endMs = s.optLong("endMs", 0L),
+                                durationMs = s.optLong("durationMs", 0L)
+                            )
+                        }
+                    }
+                }.getOrDefault(emptyList())
+
                 RenderSyncResult(
-                    qaSheetUrl = if (hasQa) "$base/qa_contact_sheet.png" else "",
+                    qaSheetUrl = "",
                     videoDownloadUrl = if (hasVid) "$base/final_video.mp4" else "",
                     thumbnailPreviewUrl = if (hasThumb) "$base/thumbnail_preview.png" else "",
+                    audioDownloadUrl = if (hasAudio) "$base/narration.mp3" else "",
+                    audioTimeline = timings,
                     summary = summary,
                     syncedAtMs = System.currentTimeMillis()
                 )

@@ -40,14 +40,14 @@ BLOCKED_CHANNELS = (
     "ridddle", "watchmojo", "mrbeast", "cocomelon", "pinkfong", "t-series",
     "ted-ed", "veritasium", "vsauce", "reallifelore", "be amazed",
     "brainy dose", "dhar mann", "film theory", "game theory", "kyle hill",
-    "meet arnold", "zack d", "corridor crew", "minutephysics", "pbs space",
+    "meet arnold", "zack d", "corridor crew", "minutephysics", "pbs space", "boxoffice", "cole's ants", "antscanada", "hafu go",
 )
 BLOCKED_EXACT_CHANNELS = {"what if", "what if show", "in a nutshell", "science insider", "insider"}
 BLOCKED_TITLES = (
     "roblox", "minecraft", "fortnite", "gta ", "gameplay", "playthrough",
     "reaction", "reacts to", "official trailer", "teaser trailer", "full movie",
     "kids song", "nursery", "for kids", "dr. binocs", "peekaboo kidz",
-    "compilation", "top 100", "podcast", "interview", "live stream", "#shorts",
+    "compilation", "top 100", "podcast", "interview", "live stream", "#shorts", "paw patrol", "movie clip", "| clip", "cardboard craft", "i caught", "ant colony", "ant farm",
 )
 UNIVERSAL_TOKENS = (
     "what if", "every", "twice", "double", "1%", "never", "without", "always",
@@ -256,7 +256,7 @@ def fetch_channel_stats(ch_url: str):
                     for txt in cands:
                         low = txt.lower()
                         if subs <= 0 and "subscriber" in low:
-                            m = re.search(r"([0-9]+(?:\.[0-9]+)?\s*[KMB]?)\s+subscriber", txt, re.I)
+                            m = re.search(r"([0-9,]+(?:\.[0-9]+)?[\s\u00a0]*[KMB]?)\s+subscriber", txt, re.I)
                             if m:
                                 subs = parse_compact(m.group(1))
                         if vids <= 0 and "video" in low:
@@ -264,10 +264,7 @@ def fetch_channel_stats(ch_url: str):
                             if m:
                                 vids = parse_compact(m.group(1))
 
-    if subs <= 0:
-        m = re.search(r'(?:subscriberCountText|accessibilityLabel|content|simpleText)"\s*:\s*"[^"]*?([0-9]+(?:\.[0-9]+)?\s*[KMB]?)\s+subscribers?', html, re.I)
-        if m:
-            subs = parse_compact(m.group(1))
+    # Strictly structured subscriber metadata only (no loose HTML fallback)
     if vids <= 0:
         m = re.search(r'(?:videoCountText|accessibilityLabel|content|simpleText)"\s*:\s*"[^"]*?([0-9,]+(?:\.[0-9]+)?\s*[KMB]?)\s+videos?', html, re.I)
         if m:
@@ -323,7 +320,7 @@ def main():
         if vids > 180:
             continue
         ratio = round(item["views"] / float(subs), 1)
-        if ratio < 2.5:
+        if ratio < 2.5 or (subs < 200 and ratio > 2500):
             continue
         is_new = (0 <= age_days <= 365) or (1 <= vids <= 25)
         item["subscribers"] = subs

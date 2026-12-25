@@ -102,7 +102,7 @@ object VellaStore {
                 channelAgeDays = o.optInt("channelAgeDays", -1),
                 isNewChannel = o.optBoolean("isNewChannel", false),
                 allIqScore = o.optInt("allIqScore", 0)
-            ).takeIf { it.title.isNotBlank() }
+            ).takeIf { YouTubeOutlierScout.isVerifiedBreakout(it, 120_000L) }
         }
     }.getOrDefault(emptyList())
 

@@ -58,12 +58,14 @@ fun ScoutTabScreen(
     var scoutMode by remember { mutableIntStateOf(0) }
     val niches = remember { YouTubeOutlierScout.nicheQueries.keys.toList() }
 
+    LaunchedEffect(scoutMode) {
+        if (scoutMode == 1 && trends.isEmpty() && !isScanning) onScanTrends()
+    }
     val filtered = remember(outliers, selectedNiche, strictNewSmallOnly) {
         val capSubs = if (strictNewSmallOnly) 60_000L else 120_000L
-        val valid = outliers.filter { it.subscribers in 1L..capSubs && it.outlierScore >= 2.5 }
-        val byNiche = valid.filter { it.niche == selectedNiche }
-        val base = byNiche.ifEmpty { valid }
-        base.sortedByDescending { YouTubeOutlierScout.compositeBreakoutRank(it) }
+        outliers
+            .filter { it.niche == selectedNiche && YouTubeOutlierScout.isVerifiedBreakout(it, capSubs) }
+            .sortedByDescending { YouTubeOutlierScout.compositeBreakoutRank(it) }
     }
     val winner = filtered.firstOrNull()
 
@@ -944,7 +946,7 @@ fun CloudAudioTabScreen(
                     }
 
                     if (statusMsg.isNotBlank()) {
-                        Text(statusMsg, color = VellaColors.Emerald, fontSize = 12.sp)
+                        Text(statusMsg, color = if (statusMsg.startsWith("Error")) VellaColors.Danger else VellaColors.Emerald, fontSize = 12.sp)
                     }
                 }
             }
@@ -1078,7 +1080,7 @@ fun ChannelTabScreen(
                             Surface(
                                 shape = CircleShape,
                                 color = if (sel) VellaColors.Emerald else VellaColors.SurfaceAlt,
-                                modifier = Modifier.clickable { brandName = name }
+                                modifier = Modifier.clickable { brandName = name; onUpdateChannelBrand(name, handleInput.trim()) }
                             ) {
                                 Text(
                                     name,
@@ -1149,7 +1151,7 @@ fun ChannelTabScreen(
                         }
                     }
                     if (statusMsg.isNotBlank()) {
-                        Text(statusMsg, color = VellaColors.Emerald, fontSize = 12.sp)
+                        Text(statusMsg, color = if (statusMsg.startsWith("Error")) VellaColors.Danger else VellaColors.Emerald, fontSize = 12.sp)
                     }
                 }
             }
@@ -1294,6 +1296,7 @@ fun SettingsTabScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
     var repo by remember(settings.githubRepo) { mutableStateOf(settings.githubRepo) }
     var token by remember(settings.githubToken) { mutableStateOf(settings.githubToken) }
     var showToken by remember { mutableStateOf(false) }
@@ -1332,12 +1335,23 @@ fun SettingsTabScreen(
                         singleLine = true,
                         visualTransformation = if (showToken) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
-                            IconButton(onClick = { showToken = !showToken }) {
-                                Icon(
-                                    if (showToken) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    "Toggle token visibility",
-                                    tint = VellaColors.TextMuted
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = {
+                                    val clip = clipboard.getText()?.text?.trim().orEmpty()
+                                    if (clip.isNotBlank()) {
+                                        token = clip
+                                        Toast.makeText(context, "Token pasted! Tap Save Settings.", Toast.LENGTH_SHORT).show()
+                                    }
+                                }) {
+                                    Icon(Icons.Rounded.ContentPaste, "Paste token", tint = VellaColors.Emerald)
+                                }
+                                IconButton(onClick = { showToken = !showToken }) {
+                                    Icon(
+                                        if (showToken) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                        "Toggle token visibility",
+                                        tint = VellaColors.TextMuted
+                                    )
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -1433,7 +1447,7 @@ fun SettingsTabScreen(
                         }
                     }
 
-                    if (note.isNotBlank()) Text(note, color = VellaColors.Emerald, fontSize = 12.sp)
+                    if (note.isNotBlank()) Text(note, color = if (note.startsWith("Error")) VellaColors.Danger else VellaColors.Emerald, fontSize = 12.sp)
                 }
             }
         }

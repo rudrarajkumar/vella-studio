@@ -190,7 +190,7 @@ private fun VellaStudioApp() {
                     strictNewSmallOnly = strictNewSmallOnly,
                     isScanning = isScanning,
                     statusNote = scoutNote,
-                    onSelectNiche = { selectedNiche = it },
+                    onSelectNiche = { selectedNiche = it; scoutNote = "" },
                     onToggleStrictNewSmall = { strictNewSmallOnly = it },
                     onScanLive = {
                         scope.launch {

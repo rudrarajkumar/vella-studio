@@ -50,7 +50,7 @@ object YouTubeOutlierScout {
             "what if one second lasted twice as long"
         ),
         "Impossible Scale" to listOf(
-            "what if one ant grew twice as big",
+            "what if one ant grew twice as big 3d",
             "what if every raindrop weighed",
             "what if you never stopped growing 3d",
             "what if you threw a coin never slowed down"
@@ -62,7 +62,8 @@ object YouTubeOutlierScout {
         "ridddle", "watchmojo", "mrbeast", "cocomelon", "pinkfong", "t-series",
         "ted-ed", "veritasium", "vsauce", "reallifelore", "be amazed",
         "brainy dose", "dhar mann", "film theory", "game theory", "kyle hill",
-        "meet arnold", "zack d", "corridor crew", "minutephysics", "pbs space"
+        "meet arnold", "zack d", "corridor crew", "minutephysics", "pbs space",
+        "boxoffice", "cole's ants", "antscanada", "hafu go"
     )
 
     private val blockedExactChannels = setOf("what if", "what if show", "in a nutshell", "science insider", "insider")
@@ -71,7 +72,8 @@ object YouTubeOutlierScout {
         "roblox", "minecraft", "fortnite", "gta ", "gameplay", "playthrough",
         "reaction", "reacts to", "official trailer", "teaser trailer", "full movie",
         "kids song", "nursery", "for kids", "dr. binocs", "peekaboo kidz",
-        "compilation", "top 100", "podcast", "interview", "live stream", "#shorts"
+        "compilation", "top 100", "podcast", "interview", "live stream", "#shorts",
+        "paw patrol", "movie clip", "| clip", "cardboard craft", "i caught", "ant colony", "ant farm"
     )
 
     private val universalHookTokens = listOf(
@@ -86,6 +88,25 @@ object YouTubeOutlierScout {
         "lecture", "explained in detail", "quantum mechanics course", "thermodynamics",
         "documentary full", "episode ", "ep.", "part 1", "part 2", "chapter "
     )
+
+    fun isBlockedChannelOrTitle(channel: String, title: String): Boolean {
+        val cLow = channel.lowercase(Locale.US).trim()
+        val tLow = title.lowercase(Locale.US).trim()
+        if (cLow in blockedExactChannels) return true
+        if (blockedChannelTerms.any { it in cLow }) return true
+        if (blockedTitleTerms.any { it in tLow }) return true
+        return false
+    }
+
+    fun isVerifiedBreakout(t: OutlierTopic, capSubs: Long): Boolean {
+        if (t.title.isBlank()) return false
+        if (isBlockedChannelOrTitle(t.channelName, t.title)) return false
+        if (t.subscribers !in 1L..capSubs) return false
+        if (t.outlierScore < 2.5) return false
+        if (t.videoCount <= 0 && t.channelAgeDays < 0) return false
+        if (t.subscribers < 200L && t.outlierScore > 2500.0) return false
+        return true
+    }
 
     suspend fun fetchCloudDailyOutliers(repo: String): List<OutlierTopic> = withContext(Dispatchers.IO) {
         if (repo.isBlank() || "/" !in repo) return@withContext emptyList()
@@ -115,7 +136,6 @@ object YouTubeOutlierScout {
             rawItems.map { item ->
                 async {
                     val stats = fetchChannelStats(item.channelUrl)
-                    // NEVER fake subscribers: drop if subscriber count could not be verified
                     if (stats.subscribers <= 0L) return@async null
 
                     val maxSubs = if (strictNewSmallOnly) 60_000L else 120_000L
@@ -125,6 +145,7 @@ object YouTubeOutlierScout {
 
                     val ratio = Math.round((item.views.toDouble() / stats.subscribers.toDouble()) * 10.0) / 10.0
                     if (ratio < 2.5) return@async null
+                    if (stats.subscribers < 200L && ratio > 2500.0) return@async null
 
                     val isNew = (stats.channelAgeDays in 0..365) || (stats.videoCount in 1..25)
                     if (strictNewSmallOnly && !isNew && stats.subscribers > 25_000L && ratio < 6.0) {
@@ -140,7 +161,7 @@ object YouTubeOutlierScout {
                         isNewChannel = isNew,
                         outlierScore = ratio,
                         allIqScore = iq
-                    )
+                    ).takeIf { isVerifiedBreakout(it, maxSubs) }
                 }
             }.awaitAll().filterNotNull()
         }
@@ -167,15 +188,6 @@ object YouTubeOutlierScout {
             else -> 0.0
         }
         return ratioScore + ageBonus + lowVidBonus + tinySubBonus + (t.allIqScore * 0.6)
-    }
-
-    private fun isBlockedChannelOrTitle(channel: String, title: String): Boolean {
-        val cLow = channel.lowercase(Locale.US).trim()
-        val tLow = title.lowercase(Locale.US).trim()
-        if (cLow in blockedExactChannels) return true
-        if (blockedChannelTerms.any { it in cLow }) return true
-        if (blockedTitleTerms.any { it in tLow }) return true
-        return false
     }
 
     private fun computeAllIqScore(title: String, durationSec: Int): Int {
@@ -205,10 +217,7 @@ object YouTubeOutlierScout {
         if (html.isNullOrBlank()) return emptyList()
         val jsonStr = extractYtInitialData(html) ?: return emptyList()
         val out = mutableListOf<OutlierTopic>()
-        runCatching {
-            val root = JSONObject(jsonStr)
-            collectVideoRenderers(root, out, niche)
-        }
+        runCatching { collectVideoRenderers(JSONObject(jsonStr), out, niche) }
         return out
     }
 
@@ -216,8 +225,7 @@ object YouTubeOutlierScout {
         when (node) {
             is JSONObject -> {
                 if (node.has("videoRenderer")) {
-                    val vr = node.optJSONObject("videoRenderer")
-                    if (vr != null) parseVideoRenderer(vr, niche)?.let { out.add(it) }
+                    node.optJSONObject("videoRenderer")?.let { parseVideoRenderer(it, niche)?.let(out::add) }
                 } else {
                     val it = node.keys()
                     while (it.hasNext()) {
@@ -228,9 +236,7 @@ object YouTubeOutlierScout {
                 }
             }
             is JSONArray -> {
-                for (i in 0 until node.length()) {
-                    collectVideoRenderers(node.opt(i), out, niche)
-                }
+                for (i in 0 until node.length()) collectVideoRenderers(node.opt(i), out, niche)
             }
         }
     }
@@ -240,14 +246,11 @@ object YouTubeOutlierScout {
         if (id.length != 11) return null
         val title = readText(vr.optJSONObject("title"))
         if (title.isBlank()) return null
-        val viewsText = readText(vr.optJSONObject("viewCountText"))
-        val views = parseCompactNumber(viewsText)
-        val durText = readText(vr.optJSONObject("lengthText"))
-        val durSec = parseDurationSeconds(durText)
+        val views = parseCompactNumber(readText(vr.optJSONObject("viewCountText")))
+        val durSec = parseDurationSeconds(readText(vr.optJSONObject("lengthText")))
         val pubText = readText(vr.optJSONObject("publishedTimeText"))
 
-        val ownerRuns = vr.optJSONObject("ownerText")?.optJSONArray("runs")
-        val ownerObj = ownerRuns?.optJSONObject(0)
+        val ownerObj = vr.optJSONObject("ownerText")?.optJSONArray("runs")?.optJSONObject(0)
         val channelName = ownerObj?.optString("text", "")?.trim().orEmpty()
         val chanPath = ownerObj?.optJSONObject("navigationEndpoint")
             ?.optJSONObject("browseEndpoint")
@@ -282,23 +285,33 @@ object YouTubeOutlierScout {
         var subs = 0L
         var vids = 0
         var joined = ""
+        val subRegex = Regex("""([0-9,]+(?:\.[0-9]+)?[\s\u00A0]*[KMB]?)\s+subscriber""", RegexOption.IGNORE_CASE)
+        val vidRegex = Regex("""([0-9,]+(?:\.[0-9]+)?[\s\u00A0]*[KMB]?)\s+video""", RegexOption.IGNORE_CASE)
 
         val jsonStr = extractYtInitialData(aboutHtml)
         if (!jsonStr.isNullOrBlank()) {
             runCatching {
                 val root = JSONObject(jsonStr)
+                // 1. Structured aboutChannelViewModel (exact channel About fields)
                 val aboutVm = findFirstObject(root, "aboutChannelViewModel")
                 if (aboutVm != null) {
                     val subStr = aboutVm.optString("subscriberCountText", "")
-                    if (subStr.isNotBlank()) subs = parseCompactNumber(subStr)
+                    if (subStr.contains("subscriber", true)) {
+                        subRegex.find(subStr)?.groupValues?.getOrNull(1)?.let { subs = parseCompactNumber(it) }
+                    }
                     val vidStr = aboutVm.optString("videoCountText", "")
-                    if (vidStr.isNotBlank()) vids = parseCompactNumber(vidStr).toInt()
+                    if (vidStr.contains("video", true)) {
+                        vidRegex.find(vidStr)?.groupValues?.getOrNull(1)?.let { vids = parseCompactNumber(it).toInt() }
+                    }
                     val jObj = aboutVm.optJSONObject("joinedDateText")
                     joined = jObj?.optString("content", "")?.ifBlank { readText(jObj) }
                         ?: aboutVm.optString("joinedDateText", "")
                 }
 
-                val metaVm = findFirstObject(root, "contentMetadataViewModel")
+                // 2. Structured pageHeaderViewModel -> contentMetadataViewModel
+                val headerVm = findFirstObject(root, "pageHeaderViewModel")
+                val metaVm = headerVm?.let { findFirstObject(it, "contentMetadataViewModel") }
+                    ?: findFirstObject(root, "contentMetadataViewModel")
                 val rows = metaVm?.optJSONArray("metadataRows")
                 if (rows != null) {
                     for (r in 0 until rows.length()) {
@@ -310,30 +323,28 @@ object YouTubeOutlierScout {
                                 part.optString("accessibilityLabel", "")
                             )
                             for (txt in candidates) {
-                                val low = txt.lowercase(Locale.US)
-                                if (subs <= 0L && "subscriber" in low) {
-                                    Regex("""([0-9]+(?:\.[0-9]+)?\s*[KMB]?)\s+subscriber""", RegexOption.IGNORE_CASE)
-                                        .find(txt)?.groupValues?.getOrNull(1)?.let { subs = parseCompactNumber(it) }
+                                if (subs <= 0L && txt.contains("subscriber", true)) {
+                                    subRegex.find(txt)?.groupValues?.getOrNull(1)?.let { subs = parseCompactNumber(it) }
                                 }
-                                if (vids <= 0 && "video" in low) {
-                                    Regex("""([0-9]+(?:\.[0-9]+)?\s*[KMB]?)\s+video""", RegexOption.IGNORE_CASE)
-                                        .find(txt)?.groupValues?.getOrNull(1)?.let { vids = parseCompactNumber(it).toInt() }
+                                if (vids <= 0 && txt.contains("video", true)) {
+                                    vidRegex.find(txt)?.groupValues?.getOrNull(1)?.let { vids = parseCompactNumber(it).toInt() }
                                 }
                             }
                         }
                     }
                 }
+
+                // 3. Classic c4TabbedHeaderRenderer fallback (structured only)
+                if (subs <= 0L) {
+                    val c4 = findFirstObject(root, "c4TabbedHeaderRenderer")
+                    val subTxt = readText(c4?.optJSONObject("subscriberCountText"))
+                    if (subTxt.contains("subscriber", true)) {
+                        subRegex.find(subTxt)?.groupValues?.getOrNull(1)?.let { subs = parseCompactNumber(it) }
+                    }
+                }
             }
         }
 
-        if (subs <= 0L) {
-            Regex("""(?:subscriberCountText|accessibilityLabel|content|simpleText)"\s*:\s*"[^"]*?([0-9]+(?:\.[0-9]+)?\s*[KMB]?)\s+subscribers?""", RegexOption.IGNORE_CASE)
-                .find(aboutHtml)?.groupValues?.getOrNull(1)?.let { subs = parseCompactNumber(it) }
-        }
-        if (vids <= 0) {
-            Regex("""(?:videoCountText|accessibilityLabel|content|simpleText)"\s*:\s*"[^"]*?([0-9,]+(?:\.[0-9]+)?\s*[KMB]?)\s+videos?""", RegexOption.IGNORE_CASE)
-                .find(aboutHtml)?.groupValues?.getOrNull(1)?.let { vids = parseCompactNumber(it).toInt() }
-        }
         if (joined.isBlank()) {
             Regex("""Joined\s+([A-Z][a-z]{2}\s+\d{1,2},\s+\d{4}|\d{1,2}\s+[A-Z][a-z]{2}\s+\d{4})""")
                 .find(aboutHtml)?.value?.let { joined = it }
@@ -351,9 +362,7 @@ object YouTubeOutlierScout {
     private fun findFirstObject(node: Any?, targetKey: String): JSONObject? {
         when (node) {
             is JSONObject -> {
-                if (node.has(targetKey)) {
-                    node.optJSONObject(targetKey)?.let { return it }
-                }
+                if (node.has(targetKey)) node.optJSONObject(targetKey)?.let { return it }
                 val keys = node.keys()
                 while (keys.hasNext()) {
                     val k = keys.next()
@@ -373,13 +382,9 @@ object YouTubeOutlierScout {
     private fun parseChannelAgeDays(rawJoined: String): Int {
         val clean = rawJoined.replace("Joined", "", ignoreCase = true).trim()
         if (clean.isBlank()) return -1
-        val patterns = listOf("MMM d, yyyy", "d MMM yyyy", "MMMM d, yyyy")
-        for (pat in patterns) {
+        for (pat in listOf("MMM d, yyyy", "d MMM yyyy", "MMMM d, yyyy")) {
             val d = runCatching { SimpleDateFormat(pat, Locale.US).parse(clean) }.getOrNull()
-            if (d != null) {
-                val diffMs = System.currentTimeMillis() - d.time
-                return (diffMs / 86_400_000L).toInt().coerceAtLeast(0)
-            }
+            if (d != null) return ((System.currentTimeMillis() - d.time) / 86_400_000L).toInt().coerceAtLeast(0)
         }
         return -1
     }
@@ -390,9 +395,7 @@ object YouTubeOutlierScout {
         if (simple.isNotBlank()) return simple
         val runs = obj.optJSONArray("runs") ?: return ""
         return buildString {
-            for (i in 0 until runs.length()) {
-                append(runs.optJSONObject(i)?.optString("text", "").orEmpty())
-            }
+            for (i in 0 until runs.length()) append(runs.optJSONObject(i)?.optString("text", "").orEmpty())
         }.trim()
     }
 
@@ -426,7 +429,13 @@ object YouTubeOutlierScout {
     }
 
     private fun parseCompactNumber(raw: String): Long {
-        val clean = raw.uppercase(Locale.US).replace(",", "").replace("VIEWS", "").replace("SUBSCRIBERS", "").replace("VIDEOS", "").trim()
+        val clean = raw.uppercase(Locale.US)
+            .replace("\u00A0", "")
+            .replace(",", "")
+            .replace("VIEWS", "")
+            .replace("SUBSCRIBERS", "")
+            .replace("VIDEOS", "")
+            .trim()
         val m = Regex("""([0-9]+(?:\.[0-9]+)?)\s*([KMB])?""").find(clean) ?: return 0L
         val num = m.groupValues[1].toDoubleOrNull() ?: return 0L
         val mult = when (m.groupValues[2]) {

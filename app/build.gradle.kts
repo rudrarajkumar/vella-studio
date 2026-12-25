@@ -12,8 +12,8 @@ android {
         applicationId = "com.vella.studio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.0.0-phase2a"
+        versionCode = 4
+        versionName = "2.0.1-fixes"
     }
 
     buildTypes {

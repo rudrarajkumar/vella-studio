@@ -86,7 +86,21 @@ data class VellaProject(
     val mascotAnchor: String = "",
     val commentWarPrompt: String = "",
     val sources: List<String> = emptyList(),
-    val hookSummary: String = ""
+    val hookSummary: String = "",
+    val sceneBlueprintJson: String = "",
+    val qaSheetUrl: String = "",
+    val videoDownloadUrl: String = "",
+    val thumbnailPreviewUrl: String = "",
+    val renderSummary: String = "",
+    val renderSyncedAtMs: Long = 0L
+)
+
+data class RenderSyncResult(
+    val qaSheetUrl: String,
+    val videoDownloadUrl: String,
+    val thumbnailPreviewUrl: String,
+    val summary: String,
+    val syncedAtMs: Long = System.currentTimeMillis()
 )
 
 data class ChannelVideoStat(
@@ -118,7 +132,7 @@ data class StudioSettings(
     val githubRepo: String = "",
     val githubToken: String = "",
     val defaultVoice: String = "bm_george",
-    val renderBackend: String = "kaggle_dual_t4",
+    val renderBackend: String = "github_parallel",
     val visualMode: String = "hybrid_m2_m1",
     val channelBrandName: String = "Rulorium",
     val channelHandleOrUrl: String = ""

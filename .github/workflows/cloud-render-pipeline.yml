@@ -1,0 +1,124 @@
+name: Cloud Blender 4.2 LTS Hybrid Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: 'Project ID inside projects/<id>/scene_blueprint.json'
+        required: true
+      render_mode:
+        description: 'qa_sheet, preview_720p, or cinema_1080p'
+        required: false
+        default: 'qa_sheet'
+      backend:
+        description: 'github_parallel or kaggle_dual_t4'
+        required: false
+        default: 'github_parallel'
+      max_scenes:
+        description: 'Max scenes to render in this pass'
+        required: false
+        default: '6'
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Try Kaggle GPU Backend (if requested & secrets configured)
+        id: kaggle_step
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ "${{ inputs.backend }}" = "kaggle_dual_t4" ] && [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; then
+            pip install --quiet kaggle
+            if python3 cloud/dispatch_kaggle.py "${{ inputs.project_id }}" "${{ inputs.render_mode }}" "${{ inputs.max_scenes }}" "out_render"; then
+              echo "done=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "done=false" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Official Blender 4.2 LTS
+        if: steps.kaggle_step.outputs.done != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-4.2-lts-linux-x64-v1
+
+      - name: Install Headless Blender Dependencies & Python Tools
+        if: steps.kaggle_step.outputs.done != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libx11-6 libgomp1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libice6 libegl1 libgl1-mesa-dri xz-utils fonts-dejavu-core
+          pip install --quiet pillow numpy soundfile
+          python3 cloud/install_blender.py
+
+      - name: Fetch Keyless Poly Haven CC0 Assets & Synced Audio Timeline
+        if: steps.kaggle_step.outputs.done != 'true'
+        run: |
+          python3 cloud/asset_fetcher.py \
+            --blueprint "projects/${{ inputs.project_id }}/scene_blueprint.json" \
+            --cache-dir "cache_assets" \
+            --out-manifest "asset_manifest.json"
+          curl -fL -o "narration.mp3" "https://github.com/${{ github.repository }}/releases/download/audio-${{ inputs.project_id }}/narration.mp3" || true
+          curl -fL -o "audio_timeline.json" "https://github.com/${{ github.repository }}/releases/download/audio-${{ inputs.project_id }}/audio_timeline.json" || true
+
+      - name: Run Headless Blender 4.2 LTS Hybrid Renderer
+        if: steps.kaggle_step.outputs.done != 'true'
+        run: |
+          MODE="${{ inputs.render_mode }}"
+          JMODE="render_video"
+          W=1280; H=720; S=12; STEP=2
+          if [ "$MODE" = "qa_sheet" ]; then
+            JMODE="qa_sheet"; W=640; H=360; S=10; STEP=1
+          elif [ "$MODE" = "cinema_1080p" ]; then
+            JMODE="render_video"; W=1920; H=1080; S=20; STEP=1
+          fi
+          TL_ARG=""; [ -f audio_timeline.json ] && TL_ARG="audio_timeline.json"
+          AUD_ARG=""; [ -f narration.mp3 ] && AUD_ARG="narration.mp3"
+          ~/blender-lts/blender --background --factory-startup --python-exit-code 1 \
+            --python cloud/blender_hybrid_engine.py -- \
+            --blueprint "projects/${{ inputs.project_id }}/scene_blueprint.json" \
+            --manifest "asset_manifest.json" \
+            --timeline "$TL_ARG" \
+            --out-dir "frames_out" \
+            --job-mode "$JMODE" \
+            --render-device cpu \
+            --width "$W" --height "$H" --samples "$S" --cpu-step "$STEP" \
+            --max-scenes "${{ inputs.max_scenes }}"
+          python3 cloud/post_compositor.py \
+            --blueprint "projects/${{ inputs.project_id }}/scene_blueprint.json" \
+            --frames-dir "frames_out" \
+            --out-dir "out_render" \
+            --timeline "$TL_ARG" \
+            --audio-mp3 "$AUD_ARG" \
+            --job-mode "$JMODE" \
+            --max-scenes "${{ inputs.max_scenes }}" \
+            --backend-used "github_blender4.2"
+
+      - name: Publish QA Sheet, Thumbnail & MP4 to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="render-${{ inputs.project_id }}"
+          FILES=()
+          for f in out_render/render_report.json out_render/qa_contact_sheet.png out_render/thumbnail_preview.png out_render/final_video.mp4; do
+            [ -f "$f" ] && FILES+=("$f")
+          done
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No render artifacts produced."
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "Vella Render ${{ inputs.project_id }}" --notes "Blender 4.2 LTS Hybrid Render"
+          fi

@@ -127,7 +127,7 @@ private fun VellaStudioApp() {
         listOf(
             "Scout" to Icons.Rounded.Explore,
             "Script" to Icons.Rounded.EditNote,
-            "Audio" to Icons.Rounded.GraphicEq,
+            "Produce" to Icons.Rounded.GraphicEq,
             "Channel" to Icons.Rounded.BarChart,
             "Studio" to Icons.Rounded.Settings
         )
@@ -297,11 +297,11 @@ private fun VellaStudioApp() {
                     },
                     onGoToAudio = { tab = 2 }
                 )
-                2 -> CloudAudioTabScreen(
+                2 -> ProduceHubScreen(
                     project = activeProject,
                     settings = settings,
                     onUpdateVoice = { v ->
-                        val cur = activeProject ?: return@CloudAudioTabScreen
+                        val cur = activeProject ?: return@ProduceHubScreen
                         val updatedProj = cur.copy(
                             voiceId = v,
                             rawScriptJson = PromptBridge.exportProjectScriptJson(
@@ -313,11 +313,31 @@ private fun VellaStudioApp() {
                         VellaStore.saveProjects(context, updatedList)
                     },
                     onAudioFetched = { res ->
-                        val cur = activeProject ?: return@CloudAudioTabScreen
+                        val cur = activeProject ?: return@ProduceHubScreen
                         val updatedProj = cur.copy(
                             audioTimeline = res.timings,
                             audioDownloadUrl = res.audioUrl,
                             audioEngineUsed = res.engineUsed
+                        )
+                        val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
+                        projects = updatedList
+                        VellaStore.saveProjects(context, updatedList)
+                    },
+                    onBlueprintSaved = { bp ->
+                        val cur = activeProject ?: return@ProduceHubScreen
+                        val updatedProj = cur.copy(sceneBlueprintJson = bp)
+                        val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
+                        projects = updatedList
+                        VellaStore.saveProjects(context, updatedList)
+                    },
+                    onRenderSynced = { res ->
+                        val cur = activeProject ?: return@ProduceHubScreen
+                        val updatedProj = cur.copy(
+                            qaSheetUrl = res.qaSheetUrl.ifBlank { cur.qaSheetUrl },
+                            videoDownloadUrl = res.videoDownloadUrl.ifBlank { cur.videoDownloadUrl },
+                            thumbnailPreviewUrl = res.thumbnailPreviewUrl.ifBlank { cur.thumbnailPreviewUrl },
+                            renderSummary = res.summary,
+                            renderSyncedAtMs = res.syncedAtMs
                         )
                         val updatedList = projects.map { if (it.id == cur.id) updatedProj else it }
                         projects = updatedList

@@ -275,7 +275,7 @@ OUTPUT FORMAT — RETURN ONLY VALID RAW JSON:
             sb.appendLine()
         }
 
-        sb.appendLine("Note: Characters and scenarios are fictionalized thought experiments checked against real physics and public data; where science is uncertain, we state it clearly. All scenes are custom 3D animation. Narration: AI voice.")
+        sb.appendLine("Note: Characters and scenarios are fictionalized thought experiments checked against real physics and public data; where science is uncertain, we state it clearly. All scenes are custom 3D animation (HDRIs & select CC0 props powered by Poly Haven: https://polyhaven.com). Narration: AI voice.")
         sb.appendLine()
         val cleanTag = brandName.lowercase(Locale.US).replace(Regex("[^a-z0-9]"), "")
         sb.append("#whatif #3danimation #$cleanTag")
@@ -509,6 +509,176 @@ GIVE ME AN EXACT, ZERO-FLUFF ACTION PLAN (NO GENERIC YOUTUBER ADVICE):
         val fixed = slice.replace(Regex(",\\s*([}\\]])"), "$1")
         return runCatching { JSONObject(fixed) }.getOrNull()
     }
+
+
+    fun buildStage2BlueprintPrompt(project: VellaProject): String {
+        val timings = project.audioTimeline.associateBy { it.sceneNumber }
+        val sceneLines = project.scenes.take(36).joinToString("\n") { sc ->
+            val durSec = timings[sc.sceneNumber]?.durationMs?.div(1000.0)
+                ?: (sc.narration.split(Regex("\\s+")).count { it.isNotBlank() } / 2.6).coerceAtLeast(3.5)
+            "Scene #${sc.sceneNumber} (${String.format(Locale.US, "%.1f", durSec)}s) | Speaker: ${sc.speaker} | HUD: \"${sc.hudCounter}\" | Pop: \"${sc.popCaption}\" | Bubble: \"${sc.thoughtBubble}\" | Shot: ${sc.visualSummary} | Assets: ${sc.assetsNeeded.joinToString()}"
+        }
+        return """
+You are the 3D Cinematographer & Blender Scene Director for Vella Studio (Blender 4.2 LTS Hybrid Mode 2+1 Engine).
+Do NOT write Python/bpy code. Return ONLY a strict declarative JSON blueprint that our verified Blender 4.2 LTS engine renders without version errors.
+
+PROJECT: "${project.title}"
+VISUAL MODE: ${project.visualMode}
+THUMBNAIL TEXT: "${project.thumbnailText}"
+MASCOT ANCHOR: "${project.mascotAnchor.ifBlank { "None" }}"
+
+ALLOWED ENVIRONMENT TYPES:
+"city_street", "desert_lava", "ocean_storm", "mountain_peak", "deep_space", "classroom_swap", "rooftop_skyline"
+
+ALLOWED LIGHTING / MOOD PRESETS:
+"backlit_embers", "golden_haze", "storm_blue", "cosmic_void", "daylight_crisp", "crimson_apocalypse"
+
+ALLOWED PROCEDURAL HERO / PROP ARCHETYPES (all 16 implemented; optional Poly Haven query supported):
+"human_standing", "human_running", "human_chair", "folding_chair", "yellow_taxi", "city_bus", "skyscraper_cluster", "shockwave_ring", "giant_raindrop", "giant_ant", "dinosaur_silhouette", "planet_earth", "glowing_moon", "asteroid_fireball", "school_desk", "tiffin_box"
+
+ALLOWED CAMERA PRESETS:
+"slow_push_in", "low_angle_crane", "orbital_pan", "whip_zoom", "static_dramatic", "dolly_right"
+
+SCENES & EXACT TIMING:
+$sceneLines
+
+OUTPUT FORMAT — RETURN ONLY VALID RAW JSON:
+{
+  "projectId": "${project.id}",
+  "visualMode": "${project.visualMode}",
+  "fps": 24,
+  "thumbnailScene": 1,
+  "thumbnailText": "${project.thumbnailText}",
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSec": 6.5,
+      "environment": "city_street",
+      "mood": "backlit_embers",
+      "hdriQuery": "sunset urban",
+      "polyHavenPropQuery": "wooden chair",
+      "cameraPreset": "slow_push_in",
+      "toonOutlines": true,
+      "embersIntensity": 0.7,
+      "hazeDensity": 0.45,
+      "hudCounter": "STEP 1 • 75 KG",
+      "popCaption": "ONE RULE",
+      "thoughtBubble": "",
+      "sfxCue": "deep_bass_boom",
+      "objects": [
+        {"type": "human_chair", "pos": [0.0, 0.0, 0.0], "scale": 1.0, "anim": "idle_bob"},
+        {"type": "shockwave_ring", "pos": [0.0, 0.0, 0.2], "scale": 1.5, "anim": "expand_blast"}
+      ]
+    }
+  ]
+}
+        """.trimIndent()
+    }
+
+    fun buildAutoStarterBlueprint(project: VellaProject): String {
+        val timings = project.audioTimeline.associateBy { it.sceneNumber }
+        val scenesArr = JSONArray()
+        project.scenes.forEach { sc ->
+            val low = "${sc.visualSummary} ${sc.narration} ${sc.assetsNeeded.joinToString()}".lowercase(Locale.US)
+            val env = when {
+                listOf("space", "moon", "sun", "galaxy", "universe", "planet", "black hole", "star").any { it in low } -> "deep_space"
+                listOf("ocean", "sea", "wave", "whale", "water", "atlantic").any { it in low } -> "ocean_storm"
+                listOf("mountain", "everest", "snow", "cliff", "peak").any { it in low } -> "mountain_peak"
+                listOf("lava", "volcano", "fire", "asteroid", "desert").any { it in low } -> "desert_lava"
+                listOf("school", "class", "desk", "tiffin", "japan", "india", "kid").any { it in low } -> "classroom_swap"
+                else -> "city_street"
+            }
+            val mood = when (env) {
+                "deep_space" -> "cosmic_void"
+                "desert_lava" -> "backlit_embers"
+                "ocean_storm" -> "storm_blue"
+                "classroom_swap" -> "daylight_crisp"
+                else -> "golden_haze"
+            }
+            val cam = when {
+                "orbit" in sc.cameraMove.lowercase(Locale.US) -> "orbital_pan"
+                "crane" in sc.cameraMove.lowercase(Locale.US) -> "low_angle_crane"
+                "zoom" in sc.cameraMove.lowercase(Locale.US) -> "whip_zoom"
+                else -> "slow_push_in"
+            }
+            val objs = JSONArray()
+            if (env == "deep_space") {
+                objs.put(JSONObject().put("type", "planet_earth").put("pos", JSONArray(listOf(0.0, 6.0, 0.0))).put("scale", 2.2).put("anim", "slow_spin"))
+                objs.put(JSONObject().put("type", "glowing_moon").put("pos", JSONArray(listOf(-4.5, 9.0, 2.0))).put("scale", 0.9).put("anim", "slow_spin"))
+            } else if (env == "classroom_swap") {
+                objs.put(JSONObject().put("type", "human_standing").put("pos", JSONArray(listOf(-1.1, 0.2, 0.0))).put("scale", 0.85).put("anim", "idle_bob"))
+                objs.put(JSONObject().put("type", "school_desk").put("pos", JSONArray(listOf(0.8, 0.6, 0.0))).put("scale", 1.0).put("anim", "idle_bob"))
+                objs.put(JSONObject().put("type", "tiffin_box").put("pos", JSONArray(listOf(0.8, 0.6, 0.82))).put("scale", 1.0).put("anim", "idle_bob"))
+            } else {
+                val hero = when {
+                    "chair" in low -> "human_chair"
+                    "run" in low || "speed" in low -> "human_running"
+                    else -> "human_standing"
+                }
+                objs.put(JSONObject().put("type", hero).put("pos", JSONArray(listOf(0.0, 0.0, 0.0))).put("scale", 1.0).put("anim", "idle_bob"))
+                if ("dinosaur" in low || "t-rex" in low) {
+                    objs.put(JSONObject().put("type", "dinosaur_silhouette").put("pos", JSONArray(listOf(2.8, 1.5, 0.0))).put("scale", 1.5).put("anim", "idle_bob"))
+                } else if ("ant" in low) {
+                    objs.put(JSONObject().put("type", "giant_ant").put("pos", JSONArray(listOf(2.2, 1.8, 0.0))).put("scale", 1.4).put("anim", "idle_bob"))
+                } else if ("rain" in low || "drop" in low) {
+                    objs.put(JSONObject().put("type", "giant_raindrop").put("pos", JSONArray(listOf(0.0, 1.5, 4.5))).put("scale", 1.4).put("anim", "drop_slam"))
+                } else if ("taxi" in low || "car" in low || "bus" in low || env == "city_street") {
+                    objs.put(JSONObject().put("type", "yellow_taxi").put("pos", JSONArray(listOf(2.6, 2.2, 0.0))).put("scale", 1.0).put("anim", "drive_past"))
+                }
+                if (listOf("shock", "crack", "boom", "explode", "punch", "step", "impact", "bomb").any { it in low }) {
+                    objs.put(JSONObject().put("type", "shockwave_ring").put("pos", JSONArray(listOf(0.0, 0.0, 0.25))).put("scale", 1.6).put("anim", "expand_blast"))
+                }
+            }
+            val durSec = timings[sc.sceneNumber]?.durationMs?.div(1000.0)
+                ?: (sc.narration.split(Regex("\\s+")).count { it.isNotBlank() } / 2.6).coerceIn(3.5, 18.0)
+
+            scenesArr.put(
+                JSONObject()
+                    .put("sceneNumber", sc.sceneNumber)
+                    .put("durationSec", Math.round(durSec * 10.0) / 10.0)
+                    .put("environment", env)
+                    .put("mood", mood)
+                    .put("hdriQuery", if (env == "deep_space") "" else "sunset")
+                    .put("polyHavenPropQuery", "")
+                    .put("cameraPreset", cam)
+                    .put("toonOutlines", project.visualMode != "mode2_cinema")
+                    .put("embersIntensity", if (mood == "backlit_embers" || env == "desert_lava") 0.85 else 0.35)
+                    .put("hazeDensity", 0.45)
+                    .put("hudCounter", sc.hudCounter)
+                    .put("popCaption", sc.popCaption)
+                    .put("thoughtBubble", sc.thoughtBubble)
+                    .put("sfxCue", sc.sfxCue.ifBlank { "ambient_hum" })
+                    .put("objects", objs)
+            )
+        }
+        return JSONObject()
+            .put("projectId", project.id)
+            .put("visualMode", project.visualMode)
+            .put("fps", 24)
+            .put("thumbnailScene", 1)
+            .put("thumbnailText", project.thumbnailText)
+            .put("scenes", scenesArr)
+            .toString(2)
+    }
+
+    fun validateStage2Blueprint(rawText: String, projectId: String): Result<String> = runCatching {
+        val root = parseJsonLenient(rawText)
+            ?: throw IllegalArgumentException("Could not find valid JSON in pasted Stage 2 blueprint.")
+        val arr = root.optJSONArray("scenes")
+            ?: throw IllegalArgumentException("Blueprint JSON is missing 'scenes' array.")
+        if (arr.length() == 0) throw IllegalArgumentException("Blueprint 'scenes' array is empty.")
+        root.put("projectId", projectId)
+        root.toString(2)
+    }
+
+    fun buildQaReviewPrompt(project: VellaProject): String = """
+I am attaching the 4x4 Visual QA Contact Sheet (qa_contact_sheet.png) rendered by Vella Studio's Blender 4.2 LTS Hybrid Mode 2+1 engine for "${project.title}".
+
+INSPECT EVERY TILE CAREFULLY:
+1. Check for dark/unreadable frames, camera clipping, or subjects too small/off-center.
+2. Check HUD counter legibility, Mode-1 pop-caption contrast, and scale drama.
+3. Return an updated, corrected Stage 2 scene_blueprint.json ONLY for the weak scenes (keeping the exact same schema) so I can re-render cleanly before final 1080p export.
+    """.trimIndent()
 
     fun formatCompact(n: Long): String = when {
         n >= 1_000_000_000L -> String.format(Locale.US, "%.1fB", n / 1e9)

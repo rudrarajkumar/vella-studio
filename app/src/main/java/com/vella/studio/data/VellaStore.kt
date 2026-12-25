@@ -262,6 +262,12 @@ object VellaStore {
                     .put("commentWarPrompt", p.commentWarPrompt)
                     .put("sources", JSONArray(p.sources))
                     .put("hookSummary", p.hookSummary)
+                    .put("sceneBlueprintJson", p.sceneBlueprintJson)
+                    .put("qaSheetUrl", p.qaSheetUrl)
+                    .put("videoDownloadUrl", p.videoDownloadUrl)
+                    .put("thumbnailPreviewUrl", p.thumbnailPreviewUrl)
+                    .put("renderSummary", p.renderSummary)
+                    .put("renderSyncedAtMs", p.renderSyncedAtMs)
             )
         }
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
@@ -331,7 +337,13 @@ object VellaStore {
                     mascotAnchor = o.optString("mascotAnchor", ""),
                     commentWarPrompt = o.optString("commentWarPrompt", ""),
                     sources = sources,
-                    hookSummary = o.optString("hookSummary", "")
+                    hookSummary = o.optString("hookSummary", ""),
+                    sceneBlueprintJson = o.optString("sceneBlueprintJson", ""),
+                    qaSheetUrl = o.optString("qaSheetUrl", ""),
+                    videoDownloadUrl = o.optString("videoDownloadUrl", ""),
+                    thumbnailPreviewUrl = o.optString("thumbnailPreviewUrl", ""),
+                    renderSummary = o.optString("renderSummary", ""),
+                    renderSyncedAtMs = o.optLong("renderSyncedAtMs", 0L)
                 )
             }
         }.getOrDefault(emptyList())

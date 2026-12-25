@@ -673,10 +673,10 @@ fun ScriptBridgeTabScreen(
         if (activeProject != null) {
             val totalWords = activeProject.scenes.sumOf { it.narration.split(Regex("\\s+")).count { w -> w.isNotBlank() } }
             val estMin = totalWords / 155.0
-            val ytDescription = remember(activeProject, channelSnapshot, settings.channelBrandName) {
-                PromptBridge.buildYouTubeDescription(activeProject, channelSnapshot, settings.channelBrandName)
-            }
             item {
+                val ytDescription = remember(activeProject, channelSnapshot, settings.channelBrandName) {
+                    PromptBridge.buildYouTubeDescription(activeProject, channelSnapshot, settings.channelBrandName)
+                }
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = VellaColors.SurfaceAlt,

@@ -1,0 +1,42 @@
+{
+  "generatedAtUtc": "2026-12-25T00:00:00Z",
+  "count": 3,
+  "outliers": [
+    {
+      "videoId": "kINppxrJoHA",
+      "title": "What If You Were a Fifth-Dimensional Being?",
+      "channelName": "Slot Studio",
+      "channelUrl": "https://www.youtube.com/@SlotStudio",
+      "views": 1100000,
+      "subscribers": 35000,
+      "durationSec": 1230,
+      "publishedLabel": "5 days ago",
+      "outlierScore": 31.4,
+      "niche": "Cosmic & Dimensions"
+    },
+    {
+      "videoId": "XS2s6Bn3UVw",
+      "title": "What If Every Jump Was Twice as High?",
+      "channelName": "Slot Studio",
+      "channelUrl": "https://www.youtube.com/@SlotStudio",
+      "views": 140000,
+      "subscribers": 35000,
+      "durationSec": 883,
+      "publishedLabel": "3 days ago",
+      "outlierScore": 4.0,
+      "niche": "Physics Escalation"
+    },
+    {
+      "videoId": "cbbzi5KJzbs",
+      "title": "What If a Coughing Baby Fought a Hydrogen Bomb?",
+      "channelName": "Slot Studio",
+      "channelUrl": "https://www.youtube.com/@SlotStudio",
+      "views": 60000,
+      "subscribers": 35000,
+      "durationSec": 1065,
+      "publishedLabel": "2 days ago",
+      "outlierScore": 1.7,
+      "niche": "Meme & Hero Battles"
+    }
+  ]
+}

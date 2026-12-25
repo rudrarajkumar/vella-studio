@@ -1,0 +1,56 @@
+name: Cloud Studio Audio Engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: 'Project ID inside projects/<id>/script.json'
+        required: true
+      voice:
+        description: 'Voice ID (bm_george, am_michael, am_adam, af_heart)'
+        required: false
+        default: 'bm_george'
+      speed:
+        description: 'Speech Speed'
+        required: false
+        default: '1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Audio Dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install --quiet soundfile numpy edge-tts
+          pip install --quiet kokoro-onnx || true
+      - name: Fetch Kokoro-82M Model Files Dynamically
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 cloud/fetch_kokoro.py
+      - name: Synthesize Timed Narration
+        run: |
+          python3 cloud/audio_engine.py \
+            --script "projects/${{ inputs.project_id }}/script.json" \
+            --out-dir "out_audio" \
+            --voice "${{ inputs.voice }}" \
+            --speed "${{ inputs.speed }}"
+      - name: Publish Timed Audio Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="audio-${{ inputs.project_id }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out_audio/narration.mp3 out_audio/audio_timeline.json out_audio/subtitles.srt --clobber
+          else
+            gh release create "$TAG" out_audio/narration.mp3 out_audio/audio_timeline.json out_audio/subtitles.srt \
+              --title "Vella Audio ${{ inputs.project_id }}" \
+              --notes "Timed narration & scene timestamps"
+          fi

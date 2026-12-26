@@ -1,0 +1,39 @@
+{
+  "generatedAtUtc": "2026-12-26T07:44:51.442055+00:00",
+  "count": 3,
+  "trends": [
+    {
+      "id": "cal_ny_freeze",
+      "keyword": "New Year 2027 Countdown",
+      "source": "30-Day Calendar Radar",
+      "trafficLabel": "Peak: Dec 29 \u2013 Jan 3",
+      "suggestedTitle": "What If Time Froze Worldwide at 11:59 PM on New Year's Eve?",
+      "suggestedThumbText": "23:59:59 FOREVER",
+      "suggestedMinutes": 13,
+      "formatLabel": "Hybrid Mode 2+1 \u2022 Cinema Epic",
+      "peakWindow": "Post 3-5 days before Jan 1"
+    },
+    {
+      "id": "cal_winter_swap",
+      "keyword": "Extreme Winter School Swap",
+      "source": "30-Day Calendar Radar",
+      "trafficLabel": "Peak: January Winter Wave",
+      "suggestedTitle": "An Indian Kid and a Siberian Kid SWAP Winter School Days (-50\u00b0C vs 20\u00b0C)",
+      "suggestedThumbText": "-50\u00b0C SCHOOL WALK",
+      "suggestedMinutes": 10,
+      "formatLabel": "Hybrid Mode 2+1 \u2022 Two-Worlds Swap",
+      "peakWindow": "Peak throughout January"
+    },
+    {
+      "id": "cal_perihelion",
+      "keyword": "Earth Perihelion (Closest to Sun)",
+      "source": "Astronomy Lookahead",
+      "trafficLabel": "Peak: Early January",
+      "suggestedTitle": "What If Earth Kept Getting 1% Closer to the Sun Every Morning?",
+      "suggestedThumbText": "DAY 20: OCEANS BOIL",
+      "suggestedMinutes": 14,
+      "formatLabel": "Hybrid Mode 2+1 \u2022 Physics Escalation",
+      "peakWindow": "Jan 2 \u2013 Jan 15"
+    }
+  ]
+}

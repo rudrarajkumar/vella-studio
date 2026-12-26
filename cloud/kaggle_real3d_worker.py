@@ -3,7 +3,7 @@ import shutil
 import subprocess
 
 def run(cmd):
-    print(">>>", " ".join(cmd))
+    print(">>>", " ".join(cmd), flush=True)
     subprocess.check_call(cmd)
 
 def ensure_blender_and_ffmpeg_libs(blender_bin: str):
@@ -11,7 +11,7 @@ def ensure_blender_and_ffmpeg_libs(blender_bin: str):
     ldd_out = subprocess.run(["ldd", blender_bin], capture_output=True, text=True).stdout
     missing_so = "not found" in ldd_out
     if missing_ffmpeg or missing_so:
-        print(f"Installing missing runtime libs (ffmpeg={missing_ffmpeg}, missing_so={missing_so})...")
+        print(f"Installing missing runtime libs (ffmpeg={missing_ffmpeg}, missing_so={missing_so})...", flush=True)
         run(["apt-get", "update", "-qq"])
         run([
             "apt-get", "install", "-y", "-qq", "--no-install-recommends",
@@ -29,26 +29,28 @@ def main():
     os.environ["SKETCHFAB_TOKEN"] = "__VELLA_SF_TOKEN__"
 
     work = "/tmp/vella_real3d"
+    repo_dir = os.path.join(work, "repo")
     out_dir = "/kaggle/working"
     os.makedirs(work, exist_ok=True)
     os.makedirs(out_dir, exist_ok=True)
 
     subprocess.call(["nvidia-smi"])
-    run(["git", "clone", "--depth", "1", f"https://github.com/{repo}.git", os.path.join(work, "repo")])
-    os.chdir(os.path.join(work, "repo"))
+    run(["git", "clone", "--depth", "1", f"https://github.com/{repo}.git", repo_dir])
+    os.chdir(repo_dir)
+    os.environ["PWD"] = repo_dir
     run(["pip", "install", "-q", "pillow", "numpy", "soundfile"])
 
-    run(["python3", "cloud/install_blender.py"])
+    run(["python3", os.path.join(repo_dir, "cloud/install_blender.py")])
     blender_bin = os.path.expanduser("~/blender-lts/blender")
     ensure_blender_and_ffmpeg_libs(blender_bin)
 
-    script_p = f"projects/{project_id}/script.json"
-    manifest_p = f"projects/{project_id}/assets_manifest.json"
-    direct_p = f"projects/{project_id}/direct_scenes.py"
+    script_p = os.path.join(repo_dir, f"projects/{project_id}/script.json")
+    manifest_p = os.path.join(repo_dir, f"projects/{project_id}/assets_manifest.json")
+    direct_p = os.path.join(repo_dir, f"projects/{project_id}/direct_scenes.py")
 
     if not os.path.isfile(manifest_p):
         manifest_p = os.path.join(work, "assets_manifest.json")
-        run(["python3", "cloud/sketchfab_scout.py", "--script", script_p, "--out-manifest", manifest_p])
+        run(["python3", os.path.join(repo_dir, "cloud/sketchfab_scout.py"), "--script", script_p, "--out-manifest", manifest_p])
         shutil.copyfile(manifest_p, os.path.join(out_dir, "assets_manifest.json"))
 
     audio_mp3 = os.path.join(work, "narration.mp3")
@@ -66,7 +68,7 @@ def main():
     frames_dir = os.path.join(work, "frames")
     run([
         blender_bin, "--background", "--python-exit-code", "1",
-        "--python", "cloud/vella_stage.py", "--",
+        "--python", os.path.join(repo_dir, "cloud/vella_stage.py"), "--",
         "--script", script_p,
         "--manifest", manifest_p,
         "--direct-py", direct_p,
@@ -81,7 +83,7 @@ def main():
     ])
 
     run([
-        "python3", "cloud/real3d_compositor.py",
+        "python3", os.path.join(repo_dir, "cloud/real3d_compositor.py"),
         "--script", script_p,
         "--frames-dir", frames_dir,
         "--work-dir", os.path.join(work, "comp"),
@@ -92,7 +94,7 @@ def main():
         "--quality", quality,
         "--max-scenes", str(max_scenes),
     ])
-    print("Outputs in /kaggle/working:", os.listdir(out_dir))
+    print("Outputs in /kaggle/working:", os.listdir(out_dir), flush=True)
 
 if __name__ == "__main__":
     main()

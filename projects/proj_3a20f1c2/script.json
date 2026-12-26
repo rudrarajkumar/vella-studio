@@ -1,0 +1,732 @@
+{
+  "title": "What If You Got Hotter Every Heartbeat?",
+  "thumbnailText": "10% HOTTER EVERY BEAT",
+  "thumbnailConcept": "Backlit Mode-2 3D cinema-diorama frame on a misty twilight city street: a lone human figure glows incandescent white-orange like molten steel from within, rim-lit by swirling embers and rising heat distortion, asphalt liquefying into glowing puddles under their smoking sneakers while parked cars droop nearby. The upper-right deep twilight sky is kept dark, clean, and uncluttered for ultra-bold white uppercase text reading 10% HOTTER EVERY BEAT.",
+  "voiceId": "bm_george",
+  "voiceSpeed": 1,
+  "visualMode": "hybrid_m2_m1",
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "You reach for your morning coffee mug, and the cold ceramic cracks into scalding steam right in your bare hand. Here is the one unbreakable rule: every single time your heart beats, your body gets ten percent hotter, and nothing can kill you. That gives you fifty-three heartbeats before you are hotter than the surface of the Sun. Stay dead calm to buy time, or panic and melt everything faster.",
+      "visualSummary": "Mode-2 backlit misty morning kitchen diorama: warm sunbeams cut through volumetric steam as a white ceramic mug fractures in a silhouetted character's bare palm, glowing faintly with heat shimmer and golden rim light.",
+      "cameraMove": "slow push-in",
+      "sfxCue": "ceramic_crack_steam_burst",
+      "hudCounter": "BEAT 1 • 41°C",
+      "thoughtBubble": "",
+      "popCaption": "ONE RULE",
+      "assetsNeeded": [
+        "kitchen_counter",
+        "ceramic_mug",
+        "human_character",
+        "steam_particles"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 2,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "Heartbeat three hits forty-nine degrees Celsius. It feels like the worst fever of your entire life, except the kitchen air around you suddenly feels ice cold. You lean on the wooden counter to steady yourself, and your palms leave faint tan scorch marks across the varnish. You glance at your wristwatch. At seventy beats a minute, you do not have hours left. You have seconds.",
+      "visualSummary": "Close-up backlit 3D shot of the character bracing both hands on a wooden kitchen counter, thin tendrils of pale smoke curling from their fingertips while cool blue morning mist highlights their rim-lit silhouette.",
+      "cameraMove": "slow tilt-down",
+      "sfxCue": "heartbeat_thump_low",
+      "hudCounter": "BEAT 3 • 49°C",
+      "thoughtBubble": "",
+      "popCaption": "",
+      "assetsNeeded": [
+        "kitchen_counter",
+        "wristwatch",
+        "human_character",
+        "smoke_wisps"
+      ],
+      "pauseAfterMs": 300
+    },
+    {
+      "sceneNumber": 3,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "narrator",
+      "narration": "Heartbeat six pushes you to sixty-six degrees. Instinct takes over, so you yank the refrigerator door wide open and shove your face straight inside. Frost hisses off your cheeks like water hitting a hot skillet. The plastic milk jug sags inward under your fingers like soft clay. Worse, the sudden shock jolts your pulse from seventy beats a minute straight up to ninety.",
+      "visualSummary": "Dramatic side-angle 3D diorama of the open glowing fridge in a dim kitchen: cold blue freezer fog explodes into swirling white steam around the character's head as a plastic milk jug visibly warps.",
+      "cameraMove": "orbital pan",
+      "sfxCue": "sizzle_steam_hiss",
+      "hudCounter": "BEAT 6 • 66°C",
+      "thoughtBubble": "Why is the fridge warm?!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "refrigerator",
+        "milk_jug",
+        "human_character",
+        "freezer_mist"
+      ],
+      "pauseAfterMs": 280
+    },
+    {
+      "sceneNumber": 4,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Kitchen",
+      "speaker": "character",
+      "narration": "Wait a second, did my own hand just melt the fridge handle?",
+      "visualSummary": "Tight comedic close-up of the character pulling their hand back as soft gray plastic drips slowly off the chrome refrigerator handle in backlit wisps of smoke.",
+      "cameraMove": "whip-zoom",
+      "sfxCue": "plastic_stretch_pop",
+      "hudCounter": "BEAT 8 • 79°C",
+      "thoughtBubble": "",
+      "popCaption": "MELT POINT",
+      "assetsNeeded": [
+        "refrigerator_handle",
+        "human_character",
+        "smoke_wisps"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 5,
+      "chapter": "The First Rule",
+      "escalationLevel": "Level 1 - Front Stoop",
+      "speaker": "narrator",
+      "narration": "Heartbeat eleven crosses one hundred six degrees, officially past the boiling point of water. Every single drop of sweat on your forehead flashes straight into white steam before it can even roll down your cheek. You throw open the front door to run for help and instantly freeze. Sitting on your front stoop is Biscuit, the scruffy little stray dachshund with one floppy ear and a crooked blue collar, wagging his tail for his morning crust of toast.",
+      "visualSummary": "Backlit doorway cinema-diorama shot: cool golden morning fog floods the stoop where Biscuit, a tiny brown dachshund with a crooked blue collar, looks up happily while thick white steam billows off the character's shoulders.",
+      "cameraMove": "low-angle crane",
+      "sfxCue": "dog_happy_bark_steam",
+      "hudCounter": "BEAT 11 • 106°C",
+      "thoughtBubble": "",
+      "popCaption": "BOILING POINT",
+      "assetsNeeded": [
+        "apartment_stoop",
+        "dachshund_biscuit",
+        "blue_collar",
+        "human_character",
+        "steam_particles"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 6,
+      "chapter": "The Panic Trap",
+      "escalationLevel": "Level 2 - Neighborhood Street",
+      "speaker": "narrator",
+      "narration": "Heartbeat fourteen hits one hundred forty-one degrees, and your chest tightens out of pure fear for the little dog. You grab the spare slice of bread from your jacket pocket, which instantly chars into crispy black toast in half a second, and toss it across the street right under the warm bakery awning. Biscuit trots happily after the snack, totally safe in the baker's hands. You breathe out in relief, right as your cotton shirt begins to smolder.",
+      "visualSummary": "Wide Mode-2 street diorama bathed in amber sunrise mist: charred toast arcs across the cobblestone road toward a cozy lit bakery awning where Biscuit pounces on it, while embers drift off the character's smoking collar.",
+      "cameraMove": "tracking pan",
+      "sfxCue": "ember_crackle_soft",
+      "hudCounter": "BEAT 14 • 141°C",
+      "thoughtBubble": "Stay back, buddy!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "neighborhood_street",
+        "bakery_awning",
+        "dachshund_biscuit",
+        "burnt_toast",
+        "human_character"
+      ],
+      "pauseAfterMs": 320
+    },
+    {
+      "sceneNumber": 7,
+      "chapter": "The Panic Trap",
+      "escalationLevel": "Level 2 - Neighborhood Street",
+      "speaker": "narrator",
+      "narration": "Heartbeat eighteen climbs to two hundred six degrees. You break into a jog down the misty sidewalk, heading straight toward the coastline half a mile away. You try counting slow breaths: four seconds in, four seconds out. Here is the cruel biological trap. Running forces your heart to pump harder, spiking your pulse to one hundred twenty beats a minute. Every desperate step to escape the heat is literally feeding the furnace.",
+      "visualSummary": "Dynamic side-tracking backlit 3D shot of the character sprinting down a foggy tree-lined sidewalk, trailing a shimmering plume of heat haze and rising white vapor past blurred brick storefronts.",
+      "cameraMove": "lateral dolly track",
+      "sfxCue": "fast_heartbeat_riser",
+      "hudCounter": "BEAT 18 • 206°C",
+      "thoughtBubble": "",
+      "popCaption": "PANIC LOOP",
+      "assetsNeeded": [
+        "city_sidewalk",
+        "brick_storefronts",
+        "human_character",
+        "heat_distortion"
+      ],
+      "pauseAfterMs": 320
+    },
+    {
+      "sceneNumber": 8,
+      "chapter": "The Panic Trap",
+      "escalationLevel": "Level 2 - Neighborhood Street",
+      "speaker": "character",
+      "narration": "Slow breaths, slow breaths, stay calm, hey, that was my favorite sneaker!",
+      "visualSummary": "Low ground-level shot as the character lifts one foot in mid-stride, showing thick black melted rubber stretching like taffy off the pavement with tiny orange sparks.",
+      "cameraMove": "low-angle whip-pan",
+      "sfxCue": "rubber_sizzle_snap",
+      "hudCounter": "BEAT 20 • 249°C",
+      "thoughtBubble": "My shoes are melting!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "melted_sneaker",
+        "city_sidewalk",
+        "human_character",
+        "ember_sparks"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 9,
+      "chapter": "The Panic Trap",
+      "escalationLevel": "Level 2 - Street Intersection",
+      "speaker": "narrator",
+      "narration": "Heartbeat twenty reaches two hundred forty-nine degrees. Ordinary paper bursts into open flame at two hundred thirty-three degrees without ever touching a match. A stray newspaper tumbles across the crosswalk, brushes your shin, and instantly flashes into a swirl of glowing orange ash. Your rubber soles paint two sizzling black skid marks across the concrete as stunned pedestrians freeze mid-step and back away into the fog.",
+      "visualSummary": "Atmospheric backlit crosswalk scene: a swirling newspaper erupts into dramatic slow-motion embers against the character's leg while rim-lit pedestrians step back in hazy morning fog.",
+      "cameraMove": "slow-motion push-in",
+      "sfxCue": "flame_whoosh_flash",
+      "hudCounter": "BEAT 20 • 249°C",
+      "thoughtBubble": "",
+      "popCaption": "FLASH POINT",
+      "assetsNeeded": [
+        "crosswalk",
+        "burning_newspaper",
+        "pedestrians",
+        "human_character",
+        "ash_particles"
+      ],
+      "pauseAfterMs": 320
+    },
+    {
+      "sceneNumber": 10,
+      "chapter": "The Panic Trap",
+      "escalationLevel": "Level 2 - Street Intersection",
+      "speaker": "narrator",
+      "narration": "Heartbeat twenty-four climbs to three hundred sixty-four degrees. You skid to a dead stop in the middle of the empty intersection, closing your eyes to force your heart rate down. Adrenaline laughs in your face. Six feet away, the plastic bumper of a parked yellow taxi softens and droops toward the curb like warm cheese purely from the invisible waves of infrared heat pouring off your body.",
+      "visualSummary": "Mode-2 cinema-diorama shot of the character standing rigid in the misty intersection with intense air shimmer rippling outward, softening the front bumper and headlights of a nearby yellow taxi.",
+      "cameraMove": "slow orbital pan",
+      "sfxCue": "deep_heat_hum",
+      "hudCounter": "BEAT 24 • 364°C",
+      "thoughtBubble": "",
+      "popCaption": "",
+      "assetsNeeded": [
+        "yellow_taxi",
+        "city_intersection",
+        "human_character",
+        "heat_distortion"
+      ],
+      "pauseAfterMs": 300
+    },
+    {
+      "sceneNumber": 11,
+      "chapter": "The Panic Trap",
+      "escalationLevel": "Level 2 - Street Intersection",
+      "speaker": "narrator",
+      "narration": "Heartbeat twenty-eight crosses five hundred thirty-four degrees, and reality crosses an eerie line. Physicists call five hundred twenty-five degrees the Draper point, the exact threshold where almost any solid material starts glowing a visible cherry red from pure heat. You lift your hands in the dim street mist. Your own forearms are glowing softly from within like the coils inside an electric toaster.",
+      "visualSummary": "Dramatic close-up backlit shot of the character holding up both hands against dark blue morning fog: their skin radiates a haunting cherry-red Draper glow, illuminating floating dust motes and ash.",
+      "cameraMove": "tight push-in",
+      "sfxCue": "electric_coil_hum",
+      "hudCounter": "BEAT 28 • 534°C",
+      "thoughtBubble": "",
+      "popCaption": "HUMAN EMBER",
+      "assetsNeeded": [
+        "human_character",
+        "glowing_skin_shader",
+        "fog_volume",
+        "floating_embers"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 12,
+      "chapter": "The Meltdown",
+      "escalationLevel": "Level 3 - City Boulevard",
+      "speaker": "character",
+      "narration": "Nope, nope, nope, my hands are literally glowing like nightlights now.",
+      "visualSummary": "Over-the-shoulder backlit 3D shot of the character shaking their glowing red hands frantically as tiny sparks flick into the hazy street air.",
+      "cameraMove": "handheld shake zoom",
+      "sfxCue": "spark_crackle_pop",
+      "hudCounter": "BEAT 30 • 646°C",
+      "thoughtBubble": "I am a toaster!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "human_character",
+        "city_boulevard",
+        "ember_sparks"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 13,
+      "chapter": "The Meltdown",
+      "escalationLevel": "Level 3 - City Boulevard",
+      "speaker": "narrator",
+      "narration": "Heartbeat thirty-three slams into eight hundred fifty-nine degrees. The asphalt beneath your bare heels loses its battle and liquefies into bubbling black tar that clings to every stride. All along the block, superheated air swells inside parked car tires until they pop one after another like firecrackers. A dozen car alarms start wailing at once, jolting your heart into an even faster sprint.",
+      "visualSummary": "High-angle Mode-2 city boulevard diorama: glowing footprints sink into bubbling liquid asphalt while parked cars dip abruptly onto blown tires, flashing amber hazard lights through swirling smoke.",
+      "cameraMove": "crane pull-back",
+      "sfxCue": "tire_blowout_car_alarms",
+      "hudCounter": "BEAT 33 • 859°C",
+      "thoughtBubble": "",
+      "popCaption": "TIRE BLOWOUT",
+      "assetsNeeded": [
+        "city_boulevard",
+        "parked_cars",
+        "molten_asphalt",
+        "human_character",
+        "smoke_plumes"
+      ],
+      "pauseAfterMs": 320
+    },
+    {
+      "sceneNumber": 14,
+      "chapter": "The Meltdown",
+      "escalationLevel": "Level 3 - City Boulevard",
+      "speaker": "narrator",
+      "narration": "Heartbeat thirty-six hits one thousand one hundred forty-four degrees. You are now burning as hot as fresh volcanic lava erupting in Hawaii. Three blocks back, safely tucked behind the bakery's thick front glass, little Biscuit plants both front paws on the warm windowsill and barks stubbornly at the bright orange beacon walking down the boulevard. You turn away on purpose, putting as much distance between you and the neighborhood as possible.",
+      "visualSummary": "Emotional split-depth 3D diorama from inside the warm bakery: Biscuit presses his paws against the window glass in the foreground, crooked blue collar catching the orange light of the blazing silhouette far down the foggy street.",
+      "cameraMove": "rack-focus push-in",
+      "sfxCue": "muffled_dog_bark_rumble",
+      "hudCounter": "BEAT 36 • 1,144°C",
+      "thoughtBubble": "",
+      "popCaption": "LAVA HEAT",
+      "assetsNeeded": [
+        "bakery_window",
+        "dachshund_biscuit",
+        "blue_collar",
+        "glowing_silhouette",
+        "city_boulevard"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 15,
+      "chapter": "The Meltdown",
+      "escalationLevel": "Level 3 - Downtown",
+      "speaker": "narrator",
+      "narration": "Heartbeat forty crashes through one thousand six hundred seventy-five degrees, blowing straight past the melting point of solid iron and structural steel. A pressurized fire hydrant bursts on the curb, blasting a cold jet of water straight at your chest. Not a single drop ever reaches you. The entire stream flashes into a roaring wall of scalding white vapor three feet away, while heavy steel lampposts slowly bow toward you like softening wax candles.",
+      "visualSummary": "Epic backlit Mode-2 downtown action frame: a geyser from a ruptured red hydrant hits an invisible thermal wall around the blazing yellow-white character, exploding into volumetric clouds as a steel lamppost bends gracefully downward.",
+      "cameraMove": "low-angle tracking pan",
+      "sfxCue": "hydrant_steam_roar_metal_groan",
+      "hudCounter": "BEAT 40 • 1,675°C",
+      "thoughtBubble": "",
+      "popCaption": "STEEL MELTS",
+      "assetsNeeded": [
+        "fire_hydrant",
+        "bent_lamppost",
+        "steam_wall",
+        "human_character",
+        "downtown_street"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 16,
+      "chapter": "The Meltdown",
+      "escalationLevel": "Level 3 - Downtown",
+      "speaker": "character",
+      "narration": "Wait, did that solid steel lamppost just bow down to me?",
+      "visualSummary": "Witty side-angle shot of the glowing yellow-white character glancing sideways at a drooping steel streetlamp dripping bright orange molten beads onto the glassed sidewalk.",
+      "cameraMove": "quick pan",
+      "sfxCue": "molten_drip_sizzle",
+      "hudCounter": "BEAT 43 • 2,229°C",
+      "thoughtBubble": "Not even water touched me!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "bent_lamppost",
+        "molten_droplets",
+        "human_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 17,
+      "chapter": "The Meltdown",
+      "escalationLevel": "Level 3 - Coastal Highway",
+      "speaker": "narrator",
+      "narration": "Heartbeat forty-eight surges past three thousand five hundred ninety degrees. You just shattered the melting point of tungsten, the toughest pure metal known to science at three thousand four hundred twenty-two degrees. Nothing built by human hands can stay solid near you anymore. Concrete curbs slump into glowing orange rivers of molten glass. You only have one wild bet left on the table: the open ocean lies straight ahead.",
+      "visualSummary": "Wide backlit coastal highway panorama: glowing vitrified tracks trail behind the blazing figure as highway guardrails liquefy into bright sparks, with dark foaming ocean waves visible in the misty distance.",
+      "cameraMove": "sweeping aerial push",
+      "sfxCue": "deep_bass_boom_wind",
+      "hudCounter": "BEAT 48 • 3,590°C",
+      "thoughtBubble": "",
+      "popCaption": "NO METAL SURVIVES",
+      "assetsNeeded": [
+        "coastal_highway",
+        "melting_guardrails",
+        "ocean_horizon",
+        "human_character",
+        "embers"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 18,
+      "chapter": "The Ocean Bet",
+      "escalationLevel": "Level 4 - Coastline",
+      "speaker": "narrator",
+      "narration": "Heartbeat fifty-one hits four thousand seven hundred seventy-eight degrees. Your bare feet slam onto the beach, and dry sand instantly fuses into gleaming ribbons of liquid glass beneath every stride. Superheated air skyrockets off your shoulders so violently that the cool coastal breeze twists upward into a roaring fire vortex, scattering flocks of seabirds across the horizon. Five more steps to the crashing waves.",
+      "visualSummary": "Cinema-diorama beach shot at twilight: glowing glass trails wind across dark wet sand while a towering funnel of illuminated mist and sparks spirals above the blazing character sprinting toward the surf.",
+      "cameraMove": "low-angle tracking rush",
+      "sfxCue": "fire_vortex_ocean_surf",
+      "hudCounter": "BEAT 51 • 4,778°C",
+      "thoughtBubble": "",
+      "popCaption": "",
+      "assetsNeeded": [
+        "sandy_beach",
+        "glass_footprints",
+        "fire_vortex",
+        "ocean_waves",
+        "human_character"
+      ],
+      "pauseAfterMs": 300
+    },
+    {
+      "sceneNumber": 19,
+      "chapter": "The Ocean Bet",
+      "escalationLevel": "Level 4 - Coastline",
+      "speaker": "narrator",
+      "narration": "Heartbeat fifty-three. Five thousand seven hundred eighty-one degrees. You just crossed the five-thousand-five-hundred-degree benchmark, making your body officially hotter than the visible surface of the Sun. You are no longer glowing red or orange. You shine a blinding, star-bright white that casts razor-sharp shadows across the cliffs. High overhead, weather satellites in orbit would already register a brand-new pinpoint star standing on the shoreline.",
+      "visualSummary": "Breathtaking Mode-2 wide shot from the cliffs overlooking the beach: the character blazes pure incandescent white like a fallen miniature sun, casting dramatic long shadows and illuminating the entire cloudy sky above the bay.",
+      "cameraMove": "slow crane ascent",
+      "sfxCue": "solar_choir_bass_swell",
+      "hudCounter": "BEAT 53 • 5,781°C",
+      "thoughtBubble": "",
+      "popCaption": "SUN SURFACE",
+      "assetsNeeded": [
+        "coastal_cliffs",
+        "ocean_bay",
+        "white_hot_character",
+        "dramatic_clouds"
+      ],
+      "pauseAfterMs": 380
+    },
+    {
+      "sceneNumber": 20,
+      "chapter": "The Ocean Bet",
+      "escalationLevel": "Level 4 - Ocean Surface",
+      "speaker": "character",
+      "narration": "Alright ocean, do your thing, cooling off in three, two, one!",
+      "visualSummary": "Dynamic slow-motion mid-air 3D leap as the blinding white-hot figure dives off a coastal rock straight toward the dark churning Pacific waves.",
+      "cameraMove": "orbital freeze-arc",
+      "sfxCue": "wind_rush_whoosh",
+      "hudCounter": "BEAT 54 • 6,359°C",
+      "thoughtBubble": "Please work, please work!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "coastal_rock",
+        "ocean_waves",
+        "white_hot_character"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 21,
+      "chapter": "The Ocean Bet",
+      "escalationLevel": "Level 4 - Ocean Surface",
+      "speaker": "narrator",
+      "narration": "Heartbeat fifty-five hits nearly seven thousand degrees. You cannonball straight into the Pacific and immediately bounce off an explosive cushion of roaring steam. Scientists call this the Leidenfrost effect, the same trick that makes water droplets skitter across a scorching pan. On your scale, seawater vaporizes so violently before touching your skin that an armored dome of pressurized gas seals you off, blasting a foaming crater straight into the tide.",
+      "visualSummary": "Jaw-dropping cross-section Mode-2 diorama of the ocean impact: a brilliant sphere of turbulent white steam forms a crisp vapor shield around the glowing figure, pushing back towering translucent walls of backlit turquoise seawater.",
+      "cameraMove": "underwater-to-surface crane",
+      "sfxCue": "sonic_steam_explosion",
+      "hudCounter": "BEAT 55 • 6,995°C",
+      "thoughtBubble": "",
+      "popCaption": "STEAM SHIELD",
+      "assetsNeeded": [
+        "ocean_cross_section",
+        "steam_bubble",
+        "white_hot_character",
+        "water_walls"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 22,
+      "chapter": "The Ocean Bet",
+      "escalationLevel": "Level 4 - Regional Coast",
+      "speaker": "narrator",
+      "narration": "Heartbeat sixty-two surges to thirteen thousand six hundred degrees. The ocean cannot put you out; it only feeds a weather monster. Millions of tons of seawater flash into superheated vapor at once, launching a towering anvil cloud of scalding mist ten miles straight into the stratosphere. Hurricane-force shockwaves scream outward across the bay as the sea literally boils backward away from your blinding glow.",
+      "visualSummary": "High-altitude atmospheric 3D diorama of the coastline: a colossal backlit mushroom column of illuminated steam erupts from a glowing ring in the dark ocean, pushing concentric white shockwave rings outward.",
+      "cameraMove": "high-altitude orbital pull-back",
+      "sfxCue": "thunderous_hurricane_roar",
+      "hudCounter": "BEAT 62 • 13,632°C",
+      "thoughtBubble": "",
+      "popCaption": "",
+      "assetsNeeded": [
+        "coastline_map",
+        "giant_steam_plume",
+        "shockwave_rings",
+        "glowing_core"
+      ],
+      "pauseAfterMs": 320
+    },
+    {
+      "sceneNumber": 23,
+      "chapter": "The Ocean Bet",
+      "escalationLevel": "Level 4 - Ocean Floor",
+      "speaker": "narrator",
+      "narration": "Heartbeat seventy-one reaches thirty-two thousand degrees, officially hotter than a bolt of lightning. At this heat, ordinary air around your shoulders cannot stay gas anymore. Its atoms shred apart into crackling blue-white plasma. You are not swimming anymore because the bay has completely evaporated down to the bare seabed, and the wet bedrock under your heels starts bubbling like thick glowing soup.",
+      "visualSummary": "Dramatic Mode-2 seabed crater scene: crackling arcs of blue-violet plasma dance off the blazing figure standing on a dry, boiling ocean floor ringed by towering walls of receding backlit steam.",
+      "cameraMove": "slow push-in",
+      "sfxCue": "plasma_crackle_lightning_boom",
+      "hudCounter": "BEAT 71 • 32,143°C",
+      "thoughtBubble": "",
+      "popCaption": "BEYOND LIGHTNING",
+      "assetsNeeded": [
+        "dry_seabed",
+        "molten_bedrock",
+        "plasma_arcs",
+        "white_hot_character",
+        "steam_walls"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 24,
+      "chapter": "Breaking the Planet",
+      "escalationLevel": "Level 5 - Earth's Crust",
+      "speaker": "character",
+      "narration": "Okay, officially calling it now, the ocean was a terrible idea.",
+      "visualSummary": "Brief witty mid-shot inside the glowing plasma sphere as the character shrugs hopelessly while molten seabed rock bubbles upward around their ankles.",
+      "cameraMove": "tight static cut",
+      "sfxCue": "magma_bubble_pop",
+      "hudCounter": "BEAT 75 • 47,060°C",
+      "thoughtBubble": "I just boiled the beach!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "white_hot_character",
+        "molten_bedrock",
+        "plasma_arcs"
+      ],
+      "pauseAfterMs": 260
+    },
+    {
+      "sceneNumber": 25,
+      "chapter": "Breaking the Planet",
+      "escalationLevel": "Level 5 - Earth's Crust",
+      "speaker": "narrator",
+      "narration": "Heartbeat eighty-five climbs past one hundred twenty-two thousand degrees. Nothing solid can support your weight now, so Earth's own gravity pulls you straight down through solid oceanic crust like a blazing marble dropping through soft butter. You carve a glowing vertical tunnel miles deep into the planet. Every single heartbeat sends a fresh seismic thump roaring outward, rattling windowpanes five hundred miles inland.",
+      "visualSummary": "Epic 3D geological cutaway diorama: a dazzling blue-white streak sinks vertically through layered dark crust and glowing magma chambers, sending pulsing golden shockwaves across continental rock.",
+      "cameraMove": "vertical tracking dive",
+      "sfxCue": "deep_seismic_thump_rumble",
+      "hudCounter": "BEAT 85 • 122,062°C",
+      "thoughtBubble": "",
+      "popCaption": "SINKING IN ROCK",
+      "assetsNeeded": [
+        "earth_crust_cutaway",
+        "magma_tunnel",
+        "seismic_waves",
+        "blazing_core"
+      ],
+      "pauseAfterMs": 340
+    },
+    {
+      "sceneNumber": 26,
+      "chapter": "Breaking the Planet",
+      "escalationLevel": "Level 5 - Planetary Scale",
+      "speaker": "narrator",
+      "narration": "Heartbeat one hundred. Half a million degrees. Less than two minutes have ticked past since your morning coffee mug cracked, and your body is now flooding the surrounding rock with blinding X-rays. From low orbit, the entire hemisphere glows under a fierce white storm of vaporized seawater, while superheated air begins lifting off Earth's upper atmosphere and bleeding directly out into dark space.",
+      "visualSummary": "Cinematic orbital Mode-2 view of Earth: a piercing blue-white fissure blazes along the Pacific edge, blowing a luminous halo of mist and stripped atmospheric trails into the starfield.",
+      "cameraMove": "orbital pull-back",
+      "sfxCue": "orbital_wind_bass_drone",
+      "hudCounter": "BEAT 100 • 509,883°C",
+      "thoughtBubble": "",
+      "popCaption": "HALF A MILLION",
+      "assetsNeeded": [
+        "planet_earth",
+        "atmospheric_stripping",
+        "orbital_glow",
+        "starfield"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 27,
+      "chapter": "Breaking the Planet",
+      "escalationLevel": "Level 5 - Planetary Scale",
+      "speaker": "narrator",
+      "narration": "Heartbeat one hundred fifteen blows past two million degrees, officially hotter than the Sun's outer corona. Inside this roaring blizzard of glowing plasma, one tiny, quiet image cuts straight through the chaos in your mind: a crooked blue collar, one floppy ear, and a happy tail wagging on a misty front stoop. You squeeze your eyes shut and beg your own chest to just slow down.",
+      "visualSummary": "Poignant backlit Mode-2 contrast shot: inside the swirling electric-blue plasma storm, a soft translucent golden memory flashes of Biscuit sitting happily on the foggy porch steps.",
+      "cameraMove": "slow intimate push-in",
+      "sfxCue": "soft_piano_note_heartbeat",
+      "hudCounter": "BEAT 115 • 2,130,000°C",
+      "thoughtBubble": "Slow down... please...",
+      "popCaption": "",
+      "assetsNeeded": [
+        "plasma_storm",
+        "memory_overlay_biscuit",
+        "human_character"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 28,
+      "chapter": "Breaking the Planet",
+      "escalationLevel": "Level 5 - Earth's Mantle",
+      "speaker": "character",
+      "narration": "Come on, heart, just skip one beat, just one!",
+      "visualSummary": "Intense close-up silhouette inside blinding electric-white energy as the character presses both hands over their chest, bracing against the next rhythmic shockwave.",
+      "cameraMove": "tight rhythmic zoom",
+      "sfxCue": "thunderous_heartbeat_hit",
+      "hudCounter": "BEAT 124 • 5,022,000°C",
+      "thoughtBubble": "",
+      "popCaption": "CAN'T STOP",
+      "assetsNeeded": [
+        "human_character",
+        "shockwave_pulse",
+        "plasma_storm"
+      ],
+      "pauseAfterMs": 280
+    },
+    {
+      "sceneNumber": 29,
+      "chapter": "Breaking the Planet",
+      "escalationLevel": "Level 5 - Earth's Core",
+      "speaker": "narrator",
+      "narration": "It does not skip. Heartbeat one hundred thirty-six surges past fifteen point seven million degrees, officially hotter than the crushing core of the Sun. Deep inside Earth's mantle, atoms slam together with such unimaginable fury that nuclear fusion ignites around you. You are no longer just a hot object trapped underground. You have become a living, burning star born right inside your own planet.",
+      "visualSummary": "Spectacular backlit Mode-2 deep-planet view: a blinding miniature sun ignites inside Earth's molten interior, blasting golden fusion flares and jagged cracks all the way to the dark surface.",
+      "cameraMove": "dramatic crane pull-back",
+      "sfxCue": "nuclear_fusion_ignition_boom",
+      "hudCounter": "BEAT 136 • 15,762,000°C",
+      "thoughtBubble": "",
+      "popCaption": "SUN CORE",
+      "assetsNeeded": [
+        "earth_interior",
+        "miniature_star",
+        "fusion_flares",
+        "cracking_crust"
+      ],
+      "pauseAfterMs": 380
+    },
+    {
+      "sceneNumber": 30,
+      "chapter": "Birth of a Star",
+      "escalationLevel": "Level 6 - Solar System",
+      "speaker": "narrator",
+      "narration": "Heartbeat one hundred sixty reaches one hundred fifty-five million degrees, ten times hotter than the Sun's center and hotter than the target plasma inside humanity's most powerful fusion reactors. Earth simply cannot hold itself together anymore. The planet's crust peels outward like luminous golden petals, expanding silently across the vacuum of space into a breathtaking ring of glowing vapor visible all the way from Mars.",
+      "visualSummary": "Awe-inspiring Mode-2 deep-space diorama: Earth blossoms silently into a radiant expanding nebula of molten embers and glowing dust rings silhouetted against the distant Moon and starfield.",
+      "cameraMove": "wide orbital sweep",
+      "sfxCue": "deep_cosmic_swell",
+      "hudCounter": "BEAT 160 • 155,250,000°C",
+      "thoughtBubble": "",
+      "popCaption": "PLANET VAPORIZED",
+      "assetsNeeded": [
+        "expanding_debris_nebula",
+        "moon",
+        "starfield",
+        "blinding_core"
+      ],
+      "pauseAfterMs": 380
+    },
+    {
+      "sceneNumber": 31,
+      "chapter": "Birth of a Star",
+      "escalationLevel": "Level 6 - Solar System",
+      "speaker": "narrator",
+      "narration": "Heartbeat two hundred explodes past seven billion degrees. That is the blistering heart of a massive dying supergiant star in the final hours before it detonates in a supernova. Floating alone in the silent dark of the inner solar system, your blinding pulse briefly outshines the Sun itself, sweeping a wave of stark silver light across the stormy cloud bands of distant Jupiter.",
+      "visualSummary": "Vast cosmic Mode-2 shot spanning the solar system: a razor-bright blue-white beacon flares brighter than the distant Sun, casting dramatic rim light over Jupiter's swirling clouds and icy moons.",
+      "cameraMove": "epic space dolly",
+      "sfxCue": "supernova_sub_bass",
+      "hudCounter": "BEAT 200 • 7,026,000,000°C",
+      "thoughtBubble": "",
+      "popCaption": "SUPERNOVA HEAT",
+      "assetsNeeded": [
+        "solar_system_wide",
+        "jupiter",
+        "sun",
+        "supernova_beacon"
+      ],
+      "pauseAfterMs": 360
+    },
+    {
+      "sceneNumber": 32,
+      "chapter": "Birth of a Star",
+      "escalationLevel": "Level 6 - Cosmic Scale",
+      "speaker": "character",
+      "narration": "Well, at least nobody can ever say I have cold feet.",
+      "visualSummary": "Surreal minimalist backlit 3D silhouette floating calmly inside an immense halo of violet-white cosmic light and spiraling stardust.",
+      "cameraMove": "slow zero-g drift",
+      "sfxCue": "cosmic_chime_shimmer",
+      "hudCounter": "BEAT 230 • 122,600,000,000°C",
+      "thoughtBubble": "Way too bright!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "cosmic_silhouette",
+        "violet_plasma_halo",
+        "stardust"
+      ],
+      "pauseAfterMs": 280
+    },
+    {
+      "sceneNumber": 33,
+      "chapter": "Birth of a Star",
+      "escalationLevel": "Level 6 - Cosmic Scale",
+      "speaker": "narrator",
+      "narration": "Heartbeat two hundred seventy crashes into five point five trillion degrees, matching the record-breaking heat physicists achieved inside CERN's Large Hadron Collider. At this extreme edge of physics, ordinary matter simply surrenders. Protons and neutrons themselves dissolve into quark-gluon plasma, the exact primordial soup that filled the newborn universe a single microsecond after the Big Bang.",
+      "visualSummary": "Hypnotic Mode-2 cosmic visualization: blinding white energy fractures into shimmering golden-violet subatomic fluid ripples expanding gracefully across deep black space.",
+      "cameraMove": "smooth pull-back into whiteout",
+      "sfxCue": "crystalline_quantum_riser",
+      "hudCounter": "BEAT 270 • 5.55 TRILLION °C",
+      "thoughtBubble": "",
+      "popCaption": "MATTER MELTS",
+      "assetsNeeded": [
+        "quark_gluon_plasma",
+        "energy_ripples",
+        "deep_space"
+      ],
+      "pauseAfterMs": 420
+    },
+    {
+      "sceneNumber": 34,
+      "chapter": "The Quiet Reset",
+      "escalationLevel": "Level 6 - Whiteout Transition",
+      "speaker": "narrator",
+      "narration": "Every bit of that happened in less than four minutes, powered by just two hundred seventy tiny muscle contractions inside one ordinary human chest. That is the quiet, terrifying magic of compounding: ten percent feels completely harmless on heartbeat number one, right up until it swallows an entire world on heartbeat two hundred. Then, inside the blinding white silence, the simulation gently switches off.",
+      "visualSummary": "Minimalist luminous whiteout slowly cooling into soft slate-blue morning mist, with faint floating embers drifting upward and dissolving into dewdrops.",
+      "cameraMove": "gentle dissolve drift",
+      "sfxCue": "power_down_silence_breeze",
+      "hudCounter": "BEAT 270 • RESET",
+      "thoughtBubble": "",
+      "popCaption": "THE COMPOUND TRAP",
+      "assetsNeeded": [
+        "whiteout_mist",
+        "dissolving_embers",
+        "morning_dewdrops"
+      ],
+      "pauseAfterMs": 450
+    },
+    {
+      "sceneNumber": 35,
+      "chapter": "The Quiet Reset",
+      "escalationLevel": "Level 1 - Front Stoop",
+      "speaker": "character",
+      "narration": "Whoa, okay, deep breath, thirty-seven degrees never felt this good.",
+      "visualSummary": "Warm Mode-2 morning close-up on the apartment stoop: the character blinks into crisp cool mist, exhaling a normal gentle puff of morning breath while holding a totally intact warm coffee mug.",
+      "cameraMove": "gentle pull-back",
+      "sfxCue": "calm_exhale_morning_birds",
+      "hudCounter": "BEAT 0 • 37°C",
+      "thoughtBubble": "Still alive!",
+      "popCaption": "",
+      "assetsNeeded": [
+        "apartment_stoop",
+        "ceramic_mug",
+        "human_character",
+        "morning_mist"
+      ],
+      "pauseAfterMs": 300
+    },
+    {
+      "sceneNumber": 36,
+      "chapter": "The Quiet Reset",
+      "escalationLevel": "Level 1 - Front Stoop",
+      "speaker": "narrator",
+      "narration": "The cosmic glare fades completely back into cool morning mist. Your ceramic mug rests intact on the porch rail, warming your palms at a gentle, ordinary thirty-seven degrees. Up the steps trots Biscuit, crooked blue collar jingling softly, nudging your cool sneaker as you hand him a fresh piece of toast, just a little extra crispy. Your heart ticks at a calm, grateful sixty beats a minute, and for once, you are happy to let it stay right there.",
+      "visualSummary": "Heartwarming backlit Mode-2 golden-hour diorama: golden sunrise rays beam through misty street trees as the character sits peacefully on the stoop sharing crisp toast with Biscuit, whose crooked blue collar glints softly in the rim light.",
+      "cameraMove": "slow nostalgic crane-out",
+      "sfxCue": "warm_acoustic_chord_collar_jingle",
+      "hudCounter": "60 BPM • 37°C",
+      "thoughtBubble": "",
+      "popCaption": "STAY COOL",
+      "assetsNeeded": [
+        "apartment_stoop",
+        "dachshund_biscuit",
+        "blue_collar",
+        "crispy_toast",
+        "ceramic_mug",
+        "human_character"
+      ],
+      "pauseAfterMs": 500
+    }
+  ],
+  "mascotAnchor": "Biscuit, a scruffy stray dachshund with one floppy ear and a crooked blue collar"
+}
